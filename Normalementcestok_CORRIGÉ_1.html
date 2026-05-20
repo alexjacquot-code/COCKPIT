@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Le Fil à l'Immo — Cockpit Syndic</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0f1829;--navy2:#1a2d4a;--navy3:#243860;
+  --gold:#c9922a;--gold2:#e8b045;--goldbg:#fef8ee;
+  --bg:#f0f2f7;--white:#fff;--g1:#f2f4f9;--g2:#e2e6ef;--g3:#b8bdd4;--g4:#7a82a2;--g5:#4a5070;
+  --red:#be3a2a;--redbg:#fdf0ee;--green:#1e7e4a;--greenbg:#edf7f1;
+  --orange:#d45f0a;--orangebg:#fef3e8;--blue:#1a5fa8;--bluebg:#eaf2fc;
+  --sh:0 1px 4px rgba(15,24,41,.09);--shm:0 8px 28px rgba(15,24,41,.18);
+  --row-red:#fff5f5;--row-warn:#fffcf3;
+  --r:8px;--rl:12px;
+}
+[data-theme="dark"]{
+  --bg:#0f172a;--white:#1e293b;--navy:#f8fafc;--navy2:#cbd5e1;--navy3:#94a3b8;
+  --g1:#334155;--g2:#475569;--g3:#64748b;--g4:#94a3b8;--g5:#cbd5e1;
+  --goldbg:#3f311c;--redbg:#3f1c1c;--greenbg:#1c3f2d;--orangebg:#4a2b16;--bluebg:#162b4a;
+  --sh:0 1px 4px rgba(0,0,0,.3);--shm:0 8px 28px rgba(0,0,0,.5);
+  --row-red:#3f1c1c;--row-warn:#3f311c;
+}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--navy);font-size:13px;line-height:1.5;min-height:100vh}
+.wrap{display:flex;min-height:100vh}
+.sb{width:220px;background:#0f1829;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:10}
+.sb-top{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-icon{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.sb-icon svg{width:20px;height:20px;fill:#fff}
+.sb-name{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.sb-sub{color:rgba(255,255,255,.35);font-size:10px;margin-top:2px}
+.sb-nav{padding:8px 0;flex:1}
+.sb-grp{padding:12px 15px 3px;font-size:9px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.sb-lk{display:flex;align-items:center;gap:9px;padding:8px 15px;cursor:pointer;color:rgba(255,255,255,.5);font-size:12.5px;border-left:3px solid transparent;transition:all .12s;user-select:none}
+.sb-lk:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.82)}
+.sb-lk.on{background:rgba(201,146,42,.14);color:var(--gold2);border-left-color:var(--gold)}
+.sb-lk svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.sb-bdg{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;display:none}
+.sb-foot{padding:12px 15px;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{color:#fff;font-size:12px;font-weight:600}
+.sb-role{color:var(--gold);font-size:10px;margin-top:1px}
+.main-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--white);border-bottom:1px solid var(--g2);padding:12px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:9;box-shadow:var(--sh)}
+.tb-t{font-size:17px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+.tb-a{display:flex;align-items:center;gap:7px}
+.pg{padding:20px 22px}
+button{font-family:inherit;cursor:pointer;transition:all .12s;line-height:1}
+.btn{padding:7px 13px;border-radius:var(--r);border:1px solid var(--g2);background:var(--white);color:var(--navy);font-size:12px;font-weight:500}
+.btn:hover{background:var(--g1);border-color:var(--g3)}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn-p:hover{background:#b5821f}
+.btn-d{background:var(--red);border-color:var(--red);color:#fff}
+.btn-sm{padding:5px 9px;font-size:11px}
+.btn-xs{padding:3px 7px;font-size:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.card{background:var(--white);border-radius:var(--rl);border:1px solid var(--g2);padding:16px 18px;margin-bottom:12px;box-shadow:var(--sh)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-t{font-size:13px;font-weight:700;color:var(--navy)}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--white);border-radius:var(--rl);border:1px solid var(--g2);padding:14px 16px;box-shadow:var(--sh)}
+.kpi.cp{cursor:pointer;transition:border-color .12s}
+.kpi.cp:hover{border-color:var(--gold)}
+.kpi-l{font-size:10px;color:var(--g4);text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:5px}
+.kpi-v{font-size:26px;font-weight:900;color:var(--navy);letter-spacing:-1px}
+.kpi-s{font-size:10px;color:var(--g3);margin-top:3px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.bg{background:var(--greenbg);color:var(--green)}
+.br{background:var(--redbg);color:var(--red)}
+.bo{background:var(--orangebg);color:var(--orange)}
+.bb{background:var(--bluebg);color:var(--blue)}
+.bx{background:var(--g1);color:var(--g4)}
+.bgo{background:var(--goldbg);color:var(--gold)}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fl{font-size:11px;font-weight:700;color:var(--g5)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+input,select,textarea{font-family:inherit;font-size:12.5px;color:var(--navy);background:var(--white);border:1px solid var(--g2);border-radius:var(--r);padding:7px 9px;outline:none;width:100%;transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,146,42,.15)}
+input[type="checkbox"]{width:auto}
+textarea{resize:vertical;min-height:65px}
+.tw{border-radius:var(--rl);border:1px solid var(--g2);overflow:hidden;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 11px;text-align:left;font-size:9.5px;color:var(--g4);text-transform:uppercase;letter-spacing:.5px;font-weight:700;border-bottom:1px solid var(--g2);background:var(--g1);white-space:nowrap}
+.th-sort{cursor:pointer;transition:background .12s;user-select:none}
+.th-sort:hover{background:var(--g2);color:var(--navy)}
+td{padding:8px 11px;border-bottom:1px solid var(--g2);color:var(--g5);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--g1)}
+.tog{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--g3);background:var(--white);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;padding:0;transition:all .12s}
+.tog.on{background:var(--greenbg);border-color:var(--green);color:var(--green)}
+.tog:hover{border-color:var(--gold)}
+.prog{display:inline-flex;align-items:center;gap:6px}
+.prog-bar{width:56px;height:4px;background:var(--g2);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .3s}
+.prog-pct{font-size:10px;color:var(--g4);font-weight:600}
+.dl-bar{height:5px;border-radius:5px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;background:var(--g2)}
+.dl-fill{height:100%;border-radius:5px}
+.dc{display:inline-flex;align-items:center;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;white-space:nowrap}
+.dc-over{background:var(--redbg);color:var(--red)}
+.dc-hot{background:var(--redbg);color:var(--red)}
+.dc-warn{background:var(--orangebg);color:var(--orange)}
+.dc-ok{background:var(--greenbg);color:var(--green)}
+.dc-conv{background:var(--greenbg);color:var(--green)}
+.dc-fut{background:var(--g1);color:var(--g4)}
+.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fc{padding:4px 11px;border-radius:20px;font-size:11px;border:1px solid var(--g2);background:var(--white);color:var(--g5);cursor:pointer;font-weight:500;transition:all .12s}
+.fc:hover{border-color:var(--g3)}
+.fc.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold);font-weight:700}
+.sw{position:relative;display:inline-flex;align-items:center}
+.sw input{padding-left:30px;width:200px}
+.si{position:absolute;left:9px;color:var(--g3);font-size:13px;pointer-events:none}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,24,41,.5);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex}
+.modal-box{background:var(--white);border-radius:var(--rl);padding:22px;width:100%;max-width:850px;max-height:90vh;overflow-y:auto;box-shadow:var(--shm)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--g2)}
+.modal-tt{font-size:16px;font-weight:800;color:var(--navy)}
+.modal-x{background:none;border:none;font-size:20px;color:var(--g3);cursor:pointer;line-height:1;padding:2px}
+.modal-x:hover{color:var(--g5)}
+.modal-ft{display:flex;gap:7px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--g2)}
+.ck-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.ck-box{text-align:center;padding:9px 5px;background:var(--g1);border-radius:var(--r);cursor:pointer;border:1.5px solid transparent;transition:all .13s;user-select:none}
+.ck-box:hover{border-color:var(--gold)}
+.ck-box.on{background:var(--greenbg);border-color:var(--green)}
+.ck-ic{font-size:17px;margin-bottom:3px}
+.ck-lb{font-size:10px;color:var(--g4);font-weight:700}
+.odj-it{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:var(--g1);border-radius:var(--r);margin-bottom:5px}
+.odj-n{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;margin-top:1px}
+.ia-banner{background:linear-gradient(135deg,var(--navy),var(--navy3));border-radius:var(--rl);padding:20px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.ia-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(201,146,42,.3),transparent 70%);border-radius:50%}
+.ia-t{font-size:16px;font-weight:800;margin-bottom:3px;position:relative}
+.ia-s{font-size:11px;color:rgba(255,255,255,.55);position:relative}
+.uz{border:2px dashed var(--g3);border-radius:var(--r);padding:20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:8px}
+.uz:hover,.uz.drag{border-color:var(--gold);background:var(--goldbg)}
+.fi{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--g1);border-radius:var(--r);margin-bottom:5px;font-size:11px}
+.fx{background:none;border:none;color:var(--red);cursor:pointer;margin-left:auto;font-size:14px;line-height:1}
+.res-box{background:var(--g1);border-radius:var(--r);padding:14px;font-size:12px;line-height:1.9;white-space:pre-wrap;max-height:460px;overflow-y:auto;color:var(--navy);font-family:Georgia,serif;border:1px solid var(--g2)}
+.sp{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prio{padding:9px 11px;border-radius:var(--r);border:1px solid var(--g2);margin-bottom:6px;cursor:grab;transition:border-color .12s}
+.prio:hover{border-color:var(--gold);background:var(--goldbg)}
+.prio:active{cursor:grabbing}
+.md-it{background:var(--g1);border-radius:var(--r);padding:11px;margin-bottom:7px}
+.empty{text-align:center;padding:36px 20px;color:var(--g3)}
+.ei{font-size:32px;margin-bottom:8px}
+.et{font-size:12px}
+.sdiv{font-size:11px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.sdiv::after{content:'';flex:1;height:1px;background:var(--g2)}
+.todo-cb{width:14px;height:14px;cursor:pointer;accent-color:var(--gold)}
+.todo-item{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:12px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.2);padding:5px 8px;border-radius:6px}
+.log-box { max-height:140px; overflow-y:auto; background:var(--g1); border-radius:var(--r); padding:8px; border:1px solid var(--g2); margin-bottom:6px; scroll-behavior: smooth; }
+.log-item { font-size:11.5px; padding:5px 0; border-bottom:1px solid rgba(0,0,0,0.05); color:var(--navy); line-height:1.4; display:flex; gap:6px; align-items:flex-start;}
+.log-item:last-child { border-bottom:none; }
+.log-date { font-weight:700; color:var(--g4); font-size:9.5px; white-space:nowrap; margin-top:1px;}
+.chart-box { display:flex; gap:30px; align-items:center; }
+.pie { width:110px; height:110px; border-radius:50%; flex-shrink:0; box-shadow:inset 0 0 0 4px var(--white); border: 2px solid var(--g2); }
+[data-theme="dark"] .pie { box-shadow:inset 0 0 0 4px var(--bg); }
+[data-theme="dark"] .log-item { border-bottom-color: rgba(255,255,255,0.05); }
+.postag-card { border-left: 4px solid var(--orange); transition: all 0.2s; }
+.postag-card.done { border-left-color: var(--green); background-color: var(--greenbg); opacity: 0.85; }
+.postag-card.done .card-t { color: var(--green); }
+.chk-list { display:flex; flex-direction:column; gap:5px; }
+.chk-row { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--navy); padding:4px 0; cursor:pointer;}
+.chk-row input { width:16px; height:16px; cursor:pointer; accent-color:var(--gold); }
+.chk-row.done { color:var(--g4); text-decoration:line-through; }
+.carto-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:15px; }
+.carto-card { display:flex; flex-direction:column; justify-content:space-between; }
+.carto-card.done { border-left:4px solid var(--green); background:var(--greenbg); }
+</style>
+</head>
+<body>
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modal-box-inner">
+    <div class="modal-hd"><div class="modal-tt" id="modal-tt"></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div id="modal-bd"></div>
+    <div class="modal-ft" id="modal-ft"></div>
+  </div>
+</div>
+<div class="wrap">
+<aside class="sb">
+  <div class="sb-top">
+    <div class="sb-icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg></div>
+    <div class="sb-name">Le Fil à l'Immo</div>
+    <div class="sb-sub">Syndic · Nancy · AJ</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-grp">Général</div>
+    <div class="sb-lk on" id="nav-cockpit" onclick="gotoPage('cockpit')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>Cockpit
+    </div>
+    
+    <div class="sb-grp">Assemblées Générales</div>
+    <div class="sb-lk" id="nav-suivi" onclick="gotoPage('suivi')">
+      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path></svg>Suivi AG 2026
+      <span class="sb-bdg" id="badge-urgents" style="display: none;">0</span>
+    </div>
+    <div class="sb-lk" id="nav-calendrier" onclick="gotoPage('calendrier')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Calendrier
+    </div>
+    <div class="sb-lk" id="nav-odj" onclick="gotoPage('odj')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Ordres du jour
+    </div>
+    <div class="sb-lk" id="nav-postag" onclick="gotoPage('postag')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path></svg>Post-AG & Actions
+    </div>
+    
+    <div class="sb-grp">Gestion</div>
+    <div class="sb-lk" id="nav-devis" onclick="gotoPage('devis')">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"></path></svg>Devis, OS & travaux
+    </div>
+    <div class="sb-lk" id="nav-sinistres" onclick="gotoPage('sinistres')">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>Sinistres
+    </div>
+    
+    <div class="sb-grp">Intelligence IA</div>
+    <div class="sb-lk" id="nav-ia" onclick="gotoPage('ia')" style="color:rgba(201,146,42,.75)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>Rédaction IA
+    </div>
+    <div class="sb-grp" style="margin-top:10px">Tâches Rapides</div>
+    <div id="todo-list" style="padding:0 15px; margin-bottom:10px;"></div>
+    <div style="padding:0 15px;"><input id="new-todo" placeholder="+ Nouvelle tâche..." onkeydown="if(event.key==='Enter')addTodo(this.value)" style="font-size:11px; padding:6px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid rgba(255,255,255,0.1);"></div>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">Alex Jacquot</div>
+    <div class="sb-role">Gestionnaire de copropriété</div>
+  </div>
+</aside>
+<main class="main-area">
+  <header class="topbar">
+    <div class="tb-t" id="page-title">Cockpit</div>
+    <div style="display:flex; align-items:center; gap:15px;">
+        <div class="tb-a" id="page-actions"></div>
+        <div style="width:1px; height:24px; background:var(--g2);"></div>
+        <button class="btn btn-xs" onclick="toggleTheme()" title="Mode Sombre/Clair" style="font-size:14px">🌙/☀️</button>
+        <button class="btn btn-xs" onclick="backupJSON()" title="Sauvegarder les données">💾 Ext.</button>
+        <button class="btn btn-xs" onclick="document.getElementById('import-file').click()" title="Restaurer les données">📂 Int.</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="restoreJSON(event)">
+    </div>
+  </header>
+  <div class="pg" id="page-content"></div>
+</main>
+</div>
+<script>
+// ═══ INIT DATA ═══
+const INIT=[{id:1,nom:"22 NDA",exercice:"2025-12-31",fin:"2026-04-24",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"En attente devis Changement BAL",dag:"16/04 à 17h00",conv:1,notes:"Clés+barillet",visits:false},{id:2,nom:"44 ISABEY",exercice:"2025-12-31",fin:"2026-04-25",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Etude structurelle demandée",dag:"08/04 à 17h00",conv:1,visits:false},{id:3,nom:"18 NDA",exercice:"2025-12-31",fin:"2026-04-28",cpt:1,cs:1,val:1,ap:"",dv:"Devis cours+cave",odj:"Refaire béton sol cours — Sécuriser accès cave",dag:"25/03 à 17h00",conv:1,notes:"Double facturation BLS — Interphone",visits:false},{id:4,nom:"8 CARNOT",exercice:"2025-12-31",fin:"2026-04-30",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Contrat ménage + interdiction AIRBNB",dag:"16/03 à 17h00",conv:1,visits:false},{id:5,nom:"20 OBERLIN",exercice:"2025-12-31",fin:"2026-05-15",cpt:1,cs:1,val:1,ap:"Prêt",dv:"",odj:"",dag:"23/03 à 17h00",conv:1,visits:false},{id:6,nom:"15 DUROC",exercice:"2025-12-31",fin:"2026-05-18",cpt:1,cs:1,val:0,ap:"",dv:"OUI",odj:"Etude structurelle",dag:"20/04 à 14h30",conv:1,visits:false},{id:7,nom:"14 CRONSTADT",exercice:"2025-12-31",fin:"2026-06-14",cpt:1,cs:1,val:1,ap:"En attente devis démoussage",dv:"",odj:"",dag:"30/03 à 17h00",conv:1,visits:false},{id:8,nom:"57 POINCARE",exercice:"2025-12-31",fin:"2026-06-16",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:9,nom:"124 FOCH",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"",dv:"BESSE OUI",odj:"Mise en concurrence assurance immeuble",dag:"13/04 à 16h00",conv:1,visits:false},{id:10,nom:"159 OUDINOT",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Abri cours + Rampe vélo cave",dag:"14/04 à 17h00",conv:1,visits:false},{id:11,nom:"20 BRIAND",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"Prêt",dv:"",odj:"Elec cave + différentiel",dag:"19/03 à 16h30",conv:1,visits:false},{id:12,nom:"21 PONT MOUJA",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"",dv:"FACADIER OK",odj:"En attente devis BERT",dag:"26/03 à 16h00",conv:1,notes:"Revoir saisie eau 2025",visits:false},{id:13,nom:"227 LIBE",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Mise en concurrence assurance — Devis currage chénaux",dag:"",conv:0,visits:false},{id:14,nom:"3 BLANDAN",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:0,ap:"",dv:"",odj:"Encombrements + Caméra PC",dag:"09/04 à 17h00",conv:1,visits:false},{id:15,nom:"30 VA",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Adoption 3PT + Changement fenêtres PC",dag:"",conv:0,visits:false},{id:16,nom:"32 TEMERAIRE",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Cheminée à surveiller — Travaux résine toiture",dag:"28/04 à 16h00",conv:1,visits:false},{id:17,nom:"40 JEAN LAMOUR",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:0,ap:"Prêt",dv:"",odj:"",dag:"31/03 à 17h00",conv:1,visits:false},{id:18,nom:"5 JA",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:0,val:0,ap:"",dv:"",odj:"Vérifier travaux plombier",dag:"",conv:0,notes:"PROBLÈME SAISIE EAU",visits:false},{id:19,nom:"50 ST GEORGES",exercice:"2025-12-31",fin:"2026-06-30",cpt:1,cs:1,val:0,ap:"Prévenir PERRIN CATHERINE",dv:"",odj:"Devis rénovation porte immeuble",dag:"",conv:0,visits:false},{id:20,nom:"28 MAJORELLE",exercice:"2025-12-31",fin:"2026-07-08",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Devis charpente, toiture, palissade",dag:"17/04 à 10h00",conv:1,visits:false},{id:21,nom:"15 MULHOUSE",exercice:"2025-12-31",fin:"2026-07-30",cpt:1,cs:1,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:22,nom:"115 JA",exercice:"2025-12-31",fin:"2026-08-11",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Réflexion verrière",dag:"",conv:0,visits:false},{id:23,nom:"16 PROGRES",exercice:"2026-03-31",fin:"2026-09-01",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:24,nom:"81/83 LIBE",exercice:"2025-12-31",fin:"2026-09-17",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:25,nom:"112 MD",exercice:"2026-03-31",fin:"2026-09-30",cpt:0,cs:0,val:0,ap:"Modification RC",dv:"",odj:"",dag:"",conv:0,visits:false},{id:26,nom:"60 SELLIER",exercice:"2025-12-31",fin:"",cpt:1,cs:1,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:27,nom:"50 VIEIL AITRE",exercice:"2026-03-31",fin:"2026-10-10",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:28,nom:"22 LOBAU",exercice:"2026-06-30",fin:"2026-10-16",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:29,nom:"73 RAVINELLE",exercice:"2025-12-31",fin:"2026-10-25",cpt:1,cs:1,val:0,ap:"Prêt",dv:"",odj:"",dag:"",conv:0,visits:false},{id:30,nom:"19 MOUILLERON",exercice:"2026-03-31",fin:"2026-11-12",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:31,nom:"5 BAZIN",exercice:"2025-12-31",fin:"2026-11-23",cpt:1,cs:1,val:0,ap:"Actualisation devis porte+COUVAL+gouttière",dv:"",odj:"",dag:"",conv:0,visits:false},{id:32,nom:"14 HENNER",exercice:"2026-09-30",fin:"2026-11-28",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:33,nom:"11 IV EGLISES",exercice:"2025-12-31",fin:"2026-12-16",cpt:1,cs:1,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:34,nom:"136 MD",exercice:"2026-06-30",fin:"2026-12-19",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:35,nom:"6 FABVIER",exercice:"2025-12-31",fin:"2026-12-31",cpt:1,cs:1,val:0,ap:"",dv:"",odj:"Devis réfection cage escalier",dag:"",conv:0,visits:false},{id:36,nom:"15 REMENAUVILLE",exercice:"2025-12-31",fin:"",cpt:1,cs:1,val:1,ap:"",dv:"",odj:"Devis cheminées + concurrence assainissement + ALTOFEU",dag:"",conv:0,visits:false},{id:37,nom:"40 CLAUDOT",exercice:"2026-06-30",fin:"2027-02-12",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:38,nom:"26 LOBAU",exercice:"2026-06-30",fin:"2027-01-14",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:39,nom:"18 BRIAND",exercice:"2026-03-31",fin:"2027-01-16",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false},{id:40,nom:"17 BAZIN",exercice:"2026-03-31",fin:"2027-01-17",cpt:0,cs:0,val:0,ap:"",dv:"",odj:"",dag:"",conv:0,visits:false}];
+const ODJ_P=[{t:"Approbation des comptes de l'exercice écoulé",m:"Article 24"},{t:"Approbation du budget prévisionnel de l'exercice à venir",m:"Article 24"},{t:"Approbation du rapport du Conseil Syndical",m:"Article 24"},{t:"Ratification du contrat de syndic",m:"Article 25"},{t:"Élection du Président de séance",m:"Article 24"},{t:"Élection du Conseil Syndical",m:"Article 25"},{t:"Questions diverses",m:"—"}];
+
+const CHK_LABELS = ["Vérif. comptes & Envoi au CS", "Point sinistres & procédures", "Mise en concurrence & Devis", "Rédaction projet ODJ", "Validation définitive ODJ par le CS", "Bon à tirer / Transmission édition"];
+
+// ═══ STATE ═══
+let copros=[],devisList=[],odjsList=[],todos=[],sinistresList=[],eventsList=[];
+let curPage='suivi',filterKey='tous',searchQ='',odjItems=[],iaFiles=[],iaResult=[],manDevis=[];
+let sortKey='urgence', sortDir=1;
+let theme = localStorage.getItem('lfia_theme') || 'light';
+document.documentElement.setAttribute('data-theme', theme);
+let tempFicheId = null;
+
+// ═══ PERSIST & MIGRATION ═══
+function saveAll(){try{localStorage.setItem('lfia_c',JSON.stringify(copros));localStorage.setItem('lfia_d',JSON.stringify(devisList));localStorage.setItem('lfia_o',JSON.stringify(odjsList));localStorage.setItem('lfia_t',JSON.stringify(todos));localStorage.setItem('lfia_theme',theme);localStorage.setItem('lfia_s',JSON.stringify(sinistresList));localStorage.setItem('lfia_e',JSON.stringify(eventsList));}catch(e){}}
+function loadAll(){
+  try{
+    const c=localStorage.getItem('lfia_c'),d=localStorage.getItem('lfia_d'),o=localStorage.getItem('lfia_o'),t=localStorage.getItem('lfia_t'),s=localStorage.getItem('lfia_s'),e=localStorage.getItem('lfia_e');
+    copros=c?JSON.parse(c):INIT.map(r=>({...r}));devisList=d?JSON.parse(d):[];odjsList=o?JSON.parse(o):[];todos=t?JSON.parse(t):[];sinistresList=s?JSON.parse(s):[];eventsList=e?JSON.parse(e):[];
+  }catch(e){copros=INIT.map(r=>({...r}));devisList=[];odjsList=[];todos=[];sinistresList=[];eventsList=[];}
+  
+  copros.forEach(r => {
+      if(!r.logs) r.logs = [];
+      if(!r.rapports) r.rapports = [];
+      if(r.notes && r.logs.length === 0) { r.logs.push({ dt: new Date().toISOString(), txt: r.notes }); }
+      delete r.notes; 
+      if(r.actPost === undefined) r.actPost = ''; 
+      if(!r.fiche) r.fiche = { typeAG: 'Ordinaire', numImm: '', ficheDone: false, budN: '', budN1: '', budModif: false, cptApp: '', alur: '', honoN1: '', proc: '', info: '', dateRemise: '', travaux: [] };
+      if(r.fiche.numImm === undefined) r.fiche.numImm = '';
+      if(r.fiche.ficheDone === undefined) r.fiche.ficheDone = false;
+      if(!r.chk) r.chk = [0,0,0,0,0,0];
+      if(r.visite === undefined) r.visite = false;
+  });
+
+  if(!localStorage.getItem('lfia_patch_1_fixed')) {
+     copros.forEach(c => {
+         if(c.id === 16) c.conv = 1; 
+         if([23,25,27,28,30,32,34,37,38,39,40].includes(c.id) && c.exercice && c.exercice.startsWith('2025')) {
+             c.exercice = c.exercice.replace('2025', '2026');
+         }
+     });
+     localStorage.setItem('lfia_patch_1_fixed', 'true');
+     saveAll();
+  }
+}
+
+// ═══ THEME & BACKUP ═══
+function toggleTheme(){theme=theme==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',theme);saveAll();}
+function backupJSON(){const data={copros,devisList,odjsList,todos,sinistresList};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`LeFilALimmo_Backup_${new Date().toISOString().split('T')[0]}.json`;a.click();}
+function restoreJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.copros)copros=d.copros;if(d.devisList)devisList=d.devisList;if(d.odjsList)odjsList=d.odjsList;if(d.todos)todos=d.todos;if(d.sinistresList)sinistresList=d.sinistresList;saveAll();gotoPage(curPage);updateBadge();renderTodos();}catch(err){alert('Fichier invalide');}};r.readAsText(f);}
+
+// ═══ TODOS ═══
+function renderTodos(){
+  const el=document.getElementById('todo-list');if(!el)return;
+  el.innerHTML=todos.map((t,i)=>`<div class="todo-item"><input type="checkbox" class="todo-cb" ${t.done?'checked':''} onchange="todos[${i}].done=this.checked;saveAll();renderTodos()"><span style="flex:1;${t.done?'text-decoration:line-through;color:rgba(255,255,255,0.4)':''}">${esc(t.txt)}</span><button onclick="todos.splice(${i},1);saveAll();renderTodos()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;line-height:1">×</button></div>`).join('');
+}
+function addTodo(txt){if(!txt.trim())return;todos.push({txt:txt.trim(),done:false});document.getElementById('new-todo').value='';saveAll();renderTodos();}
+
+// ═══ HELPERS ═══
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n||0);}
+function fLogDate(iso){
+    if(!iso) return '';
+    const d = new Date(iso);
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} à ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function daysTo(ds){if(!ds||ds==='/')return 9999;return Math.round((new Date(ds)-new Date())/86400000);}
+function agDL(exo){if(!exo)return null;const d=new Date(exo);d.setMonth(d.getMonth()+6);return d.toISOString().split('T')[0];}
+function dtDL(r){const dl=agDL(r.exercice);return dl?daysTo(dl):9999;}
+function urgLevel(r){if(r.conv)return'conv';const d=dtDL(r);if(d<0)return'over';if(d<30)return'hot';if(d<60)return'warn';if(d<120)return'ok';return'fut';}
+function dlChip(r){const u=urgLevel(r);if(u==='conv')return'<span class="dc dc-conv">✓ Convoquée</span>';const d=dtDL(r),dl=agDL(r.exercice)||'—';if(u==='over')return`<span class="dc dc-over">⚠ Délai dépassé (${Math.abs(d)}j)</span>`;if(u==='hot')return`<span class="dc dc-hot">🔴 ${d}j / ${dl}</span>`;if(u==='warn')return`<span class="dc dc-warn">🟠 ${d}j / ${dl}</span>`;if(u==='ok')return`<span class="dc dc-ok">🟢 ${d}j / ${dl}</span>`;return`<span class="dc dc-fut">${d}j / ${dl}</span>`;}
+function dlBar(r){const dl=agDL(r.exercice);if(!dl)return'';const d=daysTo(dl),pct=Math.max(0,Math.min(100,((182-d)/182)*100));const u=urgLevel(r);const col=u==='over'||u==='hot'?'var(--red)':u==='warn'?'var(--orange)':'var(--green)';return`<div class="dl-bar"><div class="dl-fill" style="width:${pct}%;background:${col}"></div></div>`;}
+function pct(r){return Math.round(((r.cpt||0)+(r.cs?1:0)+(r.val||0)+(r.conv||0))/4*100);}
+function progB(p){const col=p<50?'var(--red)':p<75?'var(--orange)':'var(--green)';return`<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${col}"></div></div><span class="prog-pct">${p}%</span></div>`;}
+function badgeDv(s){return{retenu:'bg','en cours':'bb','en attente AG':'bgo',rejeté:'br',terminé:'bx'}[s]||'bx';}
+function parseDag(dStr) {
+  if(!dStr) return null;
+  const m = dStr.match(/(\d{2})\/(\d{2})\s*à\s*(\d{1,2})h(\d{2})/);
+  if(!m) return null;
+  let year = new Date().getFullYear(); 
+  if (m[2] < new Date().getMonth() + 1 && new Date().getMonth() > 9) year += 1;
+  return new Date(year, parseInt(m[2])-1, parseInt(m[1]), parseInt(m[3]), parseInt(m[4]));
+}
+
+// ═══ EMAILS AUTOMATIQUES ═══
+function sendEmail(id, type) {
+    const c = copros.find(x => x.id === id);
+    if(!c) return;
+    const email = c.csEmail || '';
+    let subject = ''; let body = '';
+    
+    if(type === 'comptes') {
+        subject = `Documents Comptables pour vérification - ${c.nom}`;
+        body = `Bonjour,\n\nVeuillez trouver ci-joint les documents comptables (Brouillard, Relevé de dépenses, Annexes) pour vérification avant notre prochaine Assemblée Générale pour la copropriété ${c.nom}.\n\nDans l'attente de votre retour ou d'une prise de rendez-vous pour en discuter.\n\nCordialement,\n\nAlex Jacquot\nGestionnaire de copropriété\nLe Fil à l'Immo`;
+    } else if(type === 'odj') {
+        subject = `Projet d'Ordre du Jour AG - ${c.nom}`;
+        body = `Bonjour,\n\nSuite à nos échanges, veuillez trouver ci-joint le projet d'ordre du jour pour la prochaine Assemblée Générale.\nMerci de me faire un retour pour validation définitive avant envoi pour édition.\n\nCordialement,\n\nAlex Jacquot\nGestionnaire de copropriété\nLe Fil à l'Immo`;
+    } else if(type === 'devis') {
+        subject = `Demande de Devis (En vue d'AG) - ${c.nom}`;
+        body = `Bonjour,\n\nEn vue de la préparation de la prochaine Assemblée Générale de la copropriété ${c.nom}, nous aurions besoin d'un devis concernant :\n- [DÉTAIL DES TRAVAUX]\n\nMerci de nous faire parvenir votre proposition d'ici le [DATE LIMITE].\n\nCordialement,\n\nAlex Jacquot\nGestionnaire de copropriété\nLe Fil à l'Immo`;
+    } else if (type === 'quorum') {
+        subject = `⚠️ IMPORTANT : Votre Assemblée Générale - ${c.nom}`;
+        body = `Bonjour,\n\nSauf erreur de notre part, nous n'avons pas encore reçu votre pouvoir pour l'Assemblée Générale de la copropriété ${c.nom} qui se tiendra le ${c.dag || '[DATE]'}.\n\nAfin de nous assurer que la réunion puisse valablement délibérer (Quorum), merci de bien vouloir nous retourner votre pouvoir complété et signé par retour de mail, ou de nous confirmer votre présence.\n\nCordialement,\n\nAlex Jacquot\nGestionnaire de copropriété\nLe Fil à l'Immo`;
+    }
+    
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// ═══ IMPRESSIONS & RAPPORTS EXPERTS ═══
+function printOS(devisId) {
+    const d = devisList.find(x => x.id === devisId);
+    if (!d) return;
+    const c = copros.find(x => x.id === d.cid);
+    const date = new Date().toLocaleDateString('fr-FR');
+    
+    const w = window.open('','_blank');
+    w.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head><meta charset="UTF-8"><title>Ordre de Service - ${esc(c.nom)}</title>
+    <style>body{font-family:Arial,sans-serif;padding:50px;color:#111;max-width:800px;margin:0 auto;line-height:1.6}h1{text-align:center;font-size:24px;margin-bottom:40px;border-bottom:2px solid #000;padding-bottom:10px} .header{display:flex;justify-content:space-between;margin-bottom:50px} .box{border:1px solid #000;padding:15px;margin-bottom:20px} .bold{font-weight:bold}</style>
+    </head><body>
+    <div class="header">
+        <div><strong>LE FIL À L'IMMO</strong><br>Syndic de Copropriété<br>Nancy (54000)</div>
+        <div style="text-align:right"><strong>Entreprise :</strong><br>${esc(d.ent)}<br><br>Fait à Nancy, le ${date}</div>
+    </div>
+    <h1>ORDRE DE SERVICE (O.S.)</h1>
+    <div class="box">
+        <p><span class="bold">Copropriété :</span> ${esc(c.nom)}</p>
+        <p><span class="bold">Référence Devis :</span> ${esc(d.ref) || 'Non communiquée'} en date du ${d.dat || '—'}</p>
+        <p><span class="bold">Nature des travaux :</span> ${esc(d.obj)}</p>
+        <p><span class="bold">Montant TTC validé :</span> ${fmt(d.mt)}</p>
+    </div>
+    <p>Monsieur, Madame,</p>
+    <p>Suite aux décisions prises en Assemblée Générale, nous avons le plaisir de vous confirmer que votre devis cité en référence a été retenu.</p>
+    <p>Par la présente, <strong>nous vous donnons l'ordre de service formel de procéder à l'exécution de ces travaux</strong>, conformément aux termes de votre devis.</p>
+    <p>Nous vous remercions de bien vouloir prendre contact avec nos services (ou le Conseil Syndical) afin de convenir de la date d'intervention.</p>
+    <p>La facture correspondante devra être adressée à l'ordre du Syndicat des Copropriétaires, à notre cabinet.</p>
+    <br><br><br>
+    <p style="text-align:right"><strong>Alex Jacquot</strong><br>Gestionnaire de Copropriété</p>
+    </body></html>`);
+    w.document.close(); setTimeout(() => w.print(), 250);
+}
+
+function printBilan(id) {
+    const c = copros.find(x => x.id === id);
+    if (!c) return;
+    const date = new Date().toLocaleDateString('fr-FR');
+    
+    let htmlLogs = c.logs.map(l => `<tr><td style="width:25%"><strong>${fLogDate(l.dt)}</strong></td><td>${esc(l.txt)}</td></tr>`).join('');
+    if(c.logs.length === 0) htmlLogs = `<tr><td colspan="2" style="text-align:center">Aucune intervention enregistrée sur la période.</td></tr>`;
+
+    const w = window.open('','_blank');
+    w.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head><meta charset="UTF-8"><title>Bilan d'activité - ${esc(c.nom)}</title>
+    <style>body{font-family:Arial,sans-serif;padding:40px;color:#111;max-width:800px;margin:0 auto;line-height:1.6}h1{text-align:center;font-size:22px;margin-bottom:10px;}h2{text-align:center;font-size:16px;color:#555;margin-bottom:40px} table{width:100%;border-collapse:collapse;margin-top:20px} th,td{border:1px solid #ddd;padding:10px;text-align:left} th{background:#f5f5f5}</style>
+    </head><body>
+    <div style="text-align:right;margin-bottom:30px"><strong>LE FIL À L'IMMO</strong><br>Fait à Nancy, le ${date}</div>
+    <h1>BILAN D'ACTIVITÉ DU SYNDIC</h1>
+    <h2>Copropriété : ${esc(c.nom)}</h2>
+    <p>Ce document récapitule les principales interventions, relances et suivis effectués par le cabinet de syndic dans le cadre de sa mission de gestion courante de votre immeuble.</p>
+    <table>
+        <thead><tr><th>Date & Heure</th><th>Détail de l'intervention / Suivi</th></tr></thead>
+        <tbody>${htmlLogs}</tbody>
+    </table>
+    <br><br>
+    <p style="text-align:center;font-size:12px;color:#777">Document édité automatiquement par le logiciel de gestion <em>Le Fil à l'Immo - Cockpit Syndic</em></p>
+    </body></html>`);
+    w.document.close(); setTimeout(() => w.print(), 250);
+}
+
+function openModeReunion(id) {
+    const c = copros.find(x => x.id === id);
+    if (!c) return;
+    
+    // Find Devis
+    const coproDevis = devisList.filter(d => d.cid === id);
+    let htmlDevis = coproDevis.map(d => `<div style="padding:15px;background:rgba(255,255,255,0.05);margin-bottom:10px;border-radius:8px"><strong>${esc(d.obj)}</strong><br><span style="color:#c9922a">${esc(d.ent)}</span> — ${fmt(d.mt)} <span style="font-size:12px;padding:2px 8px;background:#1e7e4a;color:#fff;border-radius:20px;margin-left:10px">${d.stat}</span></div>`).join('');
+    if(coproDevis.length===0) htmlDevis = "<p>Aucun devis en cours.</p>";
+
+    // Find ODJ
+    const coproOdj = odjsList.find(o => o.cid === id);
+    let htmlOdj = '';
+    if(coproOdj) {
+        htmlOdj = coproOdj.items.map((it,i) => `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.1)"><strong>${i+1}. ${esc(it.t)}</strong> <span style="color:#94a3b8;font-size:14px">(${it.m})</span></div>`).join('');
+    } else {
+        htmlOdj = "<p>Aucun ordre du jour préparé.</p>";
+    }
+
+    const w = window.open('','_blank');
+    w.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head><meta charset="UTF-8"><title>Mode Réunion - ${esc(c.nom)}</title>
+    <style>body{font-family:system-ui,sans-serif;padding:40px;background:#0f1829;color:#fff;max-width:1200px;margin:0 auto;line-height:1.6}h1{font-size:36px;color:#c9922a;margin-bottom:5px}h2{font-size:18px;color:#94a3b8;margin-bottom:40px} .grid{display:grid;grid-template-columns:1fr 1fr;gap:40px} h3{font-size:22px;border-bottom:2px solid rgba(255,255,255,0.1);padding-bottom:10px;margin-bottom:20px}</style>
+    </head><body>
+    <h1>${esc(c.nom)}</h1>
+    <h2>Tableau de bord Conseil Syndical — AG du ${c.dag || 'À définir'}</h2>
+    <div class="grid">
+        <div>
+            <h3>📋 Projet d'Ordre du Jour</h3>
+            ${htmlOdj}
+        </div>
+        <div>
+            <h3>📑 Devis et Travaux</h3>
+            ${htmlDevis}
+            
+            <h3 style="margin-top:40px">💶 Budgets et Finances</h3>
+            <div style="padding:15px;background:rgba(255,255,255,0.05);border-radius:8px">
+                <p>Clôture de l'exercice : <strong>${c.exercice || '—'}</strong></p>
+                <p>A prévoir : <br><span style="color:#e8b045">${esc(c.ap) || 'Rien de particulier signalé.'}</span></p>
+            </div>
+        </div>
+    </div>
+    </body></html>`);
+    w.document.close();
+}
+
+function openRapportVisite(id) {
+    const c = copros.find(x => x.id === id);
+    if (!c) return;
+
+    let html = `
+    <div style="font-size:11px;color:var(--g4);margin-bottom:15px">Générez un rapport PDF professionnel attestant de votre visite sur site.</div>
+    <div class="g2">
+        <div class="fg"><div class="fl">Hall d'entrée</div><select id="rv-hall"><option>Bon état</option><option>État d'usage</option><option>À rénover</option><option>Dégradations constatées</option></select></div>
+        <div class="fg"><div class="fl">Cage d'escaliers</div><select id="rv-esc"><option>Bon état</option><option>État d'usage</option><option>À rénover</option><option>Dégradations constatées</option></select></div>
+        <div class="fg"><div class="fl">Façades & Extérieurs</div><select id="rv-fac"><option>Bon état</option><option>État d'usage</option><option>À rénover</option><option>Désordres constatés</option></select></div>
+        <div class="fg"><div class="fl">Caves / Sous-sols</div><select id="rv-cave"><option>Bon état</option><option>Encombrements</option><option>Humidité constatée</option><option>N/A</option></select></div>
+    </div>
+    <div class="fg" style="margin-top:10px">
+        <div class="fl">Remarques spécifiques & Actions à mener</div>
+        <textarea id="rv-notes" rows="4" placeholder="Ex: Remplacer ampoule 2ème étage, faire devis pour porte d'entrée..."></textarea>
+    </div>
+    `;
+
+    openModal('Rapport de Visite : ' + c.nom, html, [
+        {label: 'Annuler', fn: closeModal},
+        {label: '🖨️ Générer le PDF', cls: 'btn-p', fn: () => {
+            const date = new Date().toLocaleDateString('fr-FR');
+            const h = document.getElementById('rv-hall').value;
+            const e = document.getElementById('rv-esc').value;
+            const f = document.getElementById('rv-fac').value;
+            const ca = document.getElementById('rv-cave').value;
+            const n = document.getElementById('rv-notes').value;
+            
+            // On valide la visite automatiquement
+            c.visite = true; saveAll();
+
+            const w = window.open('','_blank');
+            w.document.write(`
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head><meta charset="UTF-8"><title>Rapport de Visite - ${esc(c.nom)}</title>
+            <style>body{font-family:Arial,sans-serif;padding:50px;color:#111;max-width:800px;margin:0 auto;line-height:1.6}h1{text-align:center;font-size:22px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:30px} .box{border:1px solid #ddd;padding:15px;margin-bottom:20px;border-radius:6px;background:#fafafa} .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}</style>
+            </head><body>
+            <div style="text-align:right;margin-bottom:20px"><strong>LE FIL À L'IMMO</strong><br>Date de la visite : ${date}</div>
+            <h1>RAPPORT DE VISITE D'IMMEUBLE</h1>
+            <p><strong>Copropriété :</strong> ${esc(c.nom)}</p>
+            <p>Ce rapport a été établi suite à la visite sur site effectuée par le cabinet afin de s'assurer de la bonne conservation de l'immeuble.</p>
+            
+            <h3>1. État général des parties communes</h3>
+            <div class="grid">
+                <div class="box"><strong>Hall d'entrée :</strong><br>${h}</div>
+                <div class="box"><strong>Cage d'escaliers :</strong><br>${e}</div>
+                <div class="box"><strong>Façades & Extérieurs :</strong><br>${f}</div>
+                <div class="box"><strong>Caves / Sous-sols :</strong><br>${ca}</div>
+            </div>
+
+            <h3>2. Remarques et Actions à mener</h3>
+            <div class="box" style="white-space:pre-wrap;min-height:100px">${esc(n) || 'Aucune anomalie particulière constatée lors de cette visite.'}</div>
+            
+            <br><br>
+            <p style="text-align:right"><strong>Alex Jacquot</strong><br>Gestionnaire de Copropriété</p>
+            </body></html>`);
+            w.document.close(); setTimeout(() => w.print(), 250);
+            closeModal();
+            if(curPage==='carto') pageCarto();
+        }}
+    ]); 
+}
+
+// ═══ MODAL ═══
+function openModal(title,html,btns, wide=false){
+  document.getElementById('modal-tt').textContent=title;
+  document.getElementById('modal-bd').innerHTML=html;
+  const mf=document.getElementById('modal-ft');mf.innerHTML='';
+  (btns||[]).forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||'');el.textContent=b.label;el.onclick=b.fn;mf.appendChild(el);});
+  document.getElementById('modal-box-inner').style.maxWidth = wide ? '950px' : '720px';
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+
+// ═══ NAV ═══
+function updateBadge(){const u=copros.filter(r=>['over','hot'].includes(urgLevel(r))).length;const el=document.getElementById('badge-urgents');el.textContent=u;el.style.display=u>0?'':'none';}
+function gotoPage(page){
+  curPage=page;
+  document.querySelectorAll('.sb-lk').forEach(el=>el.classList.remove('on'));
+  const el=document.getElementById('nav-'+page);if(el)el.classList.add('on');
+  const T={cockpit:'Cockpit',suivi:'Suivi AG 2026',odj:'Ordres du jour',devis:'Devis, OS & travaux',ia:'Rédaction IA', calendrier: 'Calendrier des AG', postag: 'Post-AG & Actions', carto: 'Cartographie & Visites', sinistres: 'Suivi des Sinistres'};
+  document.getElementById('page-title').textContent=T[page]||page;
+  document.getElementById('page-actions').innerHTML='';
+  closeModal();
+  const pages={cockpit:pageCockpit,suivi:pageSuivi,odj:pageODJ,devis:pageDevis,ia:pageIA, calendrier:pageCalendrier, postag:pagePostAG, sinistres:pageSinistres};
+  if(pages[page])pages[page]();
+}
+function setSort(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1;}pageSuivi();}
+
+// ═══ PAGE COCKPIT (AVEC GRAPHIQUES) ═══
+function pageCockpit(){
+  const over=copros.filter(r=>urgLevel(r)==='over');
+  const hot=copros.filter(r=>urgLevel(r)==='hot');
+  const warn=copros.filter(r=>urgLevel(r)==='warn');
+  const withODJ=copros.filter(r=>r.odj).length;
+  const sorted=[...copros].sort((a,b)=>{const fu=r=>r.conv?9999:dtDL(r);return fu(a)-fu(b);});
+  
+  const total = copros.length;
+  const realisees = copros.filter(c => c.val).length;
+  const convoqueesSeules = copros.filter(c => c.conv && !c.val).length;
+  const aConvoquer = total - realisees - convoqueesSeules;
+  const convoqueesTotal = copros.filter(c => c.conv).length; 
+
+  const pReal = total ? (realisees / total) * 100 : 0;
+  const pConv = total ? (convoqueesSeules / total) * 100 : 0;
+
+  document.getElementById('page-content').innerHTML=`
+    <div class="card chart-box">
+       <div class="pie" style="background: conic-gradient(var(--green) 0% ${pReal}%, var(--blue) ${pReal}% ${pReal+pConv}%, var(--g2) ${pReal+pConv}% 100%);"></div>
+       <div style="flex:1">
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px; color:var(--navy)">📊 Avancement de la saison</div>
+          <div style="display:flex; gap:15px; flex-wrap:wrap; font-size:12px;">
+            <div><span style="display:inline-block; width:10px; height:10px; background:var(--green); border-radius:50%; margin-right:5px;"></span>Réalisées / Validées : <strong>${realisees}</strong></div>
+            <div><span style="display:inline-block; width:10px; height:10px; background:var(--blue); border-radius:50%; margin-right:5px;"></span>Convoquées (en attente AG) : <strong>${convoqueesSeules}</strong></div>
+            <div><span style="display:inline-block; width:10px; height:10px; background:var(--g2); border-radius:50%; margin-right:5px;"></span>À convoquer : <strong>${aConvoquer}</strong></div>
+          </div>
+          <div style="margin-top:14px; width:100%; height:6px; background:var(--g2); border-radius:10px; overflow:hidden;">
+            <div style="width:${pReal}%; height:100%; background:var(--green); transition:width 1s;"></div>
+          </div>
+          <div style="font-size:10px; color:var(--g4); margin-top:6px; font-weight:700">${Math.round(pReal)}% du portefeuille intégralement validé</div>
+       </div>
+    </div>
+  
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-l">Portefeuille</div><div class="kpi-v">${total}</div><div class="kpi-s">copropriétés</div></div>
+      <div class="kpi cp" onclick="filterKey='conv';gotoPage('suivi')"><div class="kpi-l">AG convoquées (Total)</div><div class="kpi-v" style="color:var(--green)">${convoqueesTotal}</div><div class="kpi-s">${copros.filter(r=>r.dag&&!r.conv).length} datées non conv.</div></div>
+      <div class="kpi cp" onclick="filterKey='over';gotoPage('suivi')"><div class="kpi-l">Délai dépassé</div><div class="kpi-v" style="color:var(--red)">${over.length}</div><div class="kpi-s">urgence maximale</div></div>
+      <div class="kpi cp" onclick="filterKey='hot';gotoPage('suivi')"><div class="kpi-l">Moins de 30j</div><div class="kpi-v" style="color:var(--orange)">${hot.length}</div><div class="kpi-s">avant deadline légale</div></div>
+      <div class="kpi"><div class="kpi-l">Points ODJ</div><div class="kpi-v" style="color:var(--blue)">${withODJ}</div><div class="kpi-s">travaux / résolutions</div></div>
+    </div>
+    ${over.length||hot.length?`<div class="sdiv">🚨 Action immédiate requise</div>
+    <div class="tw" style="margin-bottom:14px"><table><thead><tr><th>Copropriété</th><th>Fin exercice</th><th>Deadline légale AG</th><th>Statut</th><th>Avancement</th><th></th></tr></thead><tbody>
+    ${[...over,...hot].map(r=>`<tr style="background:var(--row-red)"><td><strong>${r.nom}</strong></td><td style="font-size:11px">${r.exercice||'—'}</td><td style="font-weight:700;color:var(--red)">${agDL(r.exercice)||'—'}</td><td>${dlChip(r)}</td><td>${progB(pct(r))}</td><td><div style="display:flex;gap:3px"><button class="btn btn-xs" onclick="openDetail(${r.id})">✏️ Ouvrir</button><button class="btn btn-xs btn-p" onclick="goIA(${r.id})">🤖 IA</button></div></td></tr>`).join('')}
+    </tbody></table></div>`:''}
+    ${warn.length?`<div class="sdiv">⚠️ À planifier rapidement (30–60 jours)</div>
+    <div class="tw" style="margin-bottom:14px"><table><thead><tr><th>Copropriété</th><th>Fin exercice</th><th>Deadline légale AG</th><th>Statut</th><th>Avancement</th><th></th></tr></thead><tbody>
+    ${warn.map(r=>`<tr style="background:var(--row-warn)"><td><strong>${r.nom}</strong></td><td style="font-size:11px">${r.exercice||'—'}</td><td style="font-weight:700;color:var(--orange)">${agDL(r.exercice)||'—'}</td><td>${dlChip(r)}</td><td>${progB(pct(r))}</td><td><button class="btn btn-xs" onclick="openDetail(${r.id})">✏️</button></td></tr>`).join('')}
+    </tbody></table></div>`:''}
+    <div class="sdiv">📊 Toutes les copropriétés — triées par urgence</div>
+    <div class="tw"><table><thead><tr><th>Copropriété</th><th>Fin exercice</th><th>Deadline AG légale</th><th>Progression deadline</th><th>AG prévue</th><th>Statut</th><th>Avancement dossier</th><th></th></tr></thead><tbody>
+    ${sorted.map(r=>{const u=urgLevel(r);const bg=u==='over'||u==='hot'?'background:var(--row-red)':u==='warn'?'background:var(--row-warn)':'';const dlColor=u==='over'||u==='hot'?'var(--red)':u==='warn'?'var(--orange)':u==='conv'?'var(--green)':'var(--g5)';return`<tr style="${bg}"><td><strong style="font-size:12px">${r.nom}</strong><div style="font-size:10px;color:var(--g4)">${r.exercice||''}</div></td><td style="font-size:11px;color:var(--g4)">${r.exercice||'—'}</td><td style="font-size:11px;font-weight:700;color:${dlColor}">${agDL(r.exercice)||'—'}</td><td>${dlBar(r)}</td><td style="font-size:12px;${r.dag?'font-weight:700;color:var(--navy)':'color:var(--g3)'}">${r.dag||'À planifier'}</td><td>${dlChip(r)}</td><td>${progB(pct(r))}</td><td><button class="btn btn-xs" onclick="openDetail(${r.id})">✏️</button></td></tr>`;}).join('')}
+    </tbody></table></div>`;
+}
+
+// ═══ PAGE SUIVI ═══
+function pageSuivi(){
+  document.getElementById('page-actions').innerHTML=`<div class="sw"><span class="si">🔍</span><input value="${esc(searchQ)}" placeholder="Rechercher..." oninput="searchQ=this.value;pageSuivi()"></div><button class="btn btn-sm" onclick="exportCSV()">⬇ Exporter</button><button class="btn btn-sm btn-p" onclick="openAddImmeuble()">+ Ajouter un immeuble</button>`;
+  const FILTERS=[['tous',`Tous (${copros.length})`],['over','Délai dépassé'],['hot','-30j'],['warn','-60j'],['sans','Sans date AG'],['nc','Non convoqués'],['conv','Convoqués'],['odj','Avec ODJ']];
+  
+  const list=copros.filter(r=>{const q=searchQ.toLowerCase(),ms=!q||[r.nom,r.odj, r.logs.map(l=>l.txt).join(' '), r.ap,r.dv].some(x=>(x||'').toLowerCase().includes(q)),u=urgLevel(r);return ms&&(filterKey==='tous'||(filterKey==='over'&&u==='over')||(filterKey==='hot'&&u==='hot')||(filterKey==='warn'&&u==='warn')||(filterKey==='sans'&&!r.dag)||(filterKey==='nc'&&r.dag&&!r.conv)||(filterKey==='conv'&&r.conv)||(filterKey==='odj'&&r.odj));}).sort((a,b)=>{
+      let va,vb;
+      if(sortKey==='nom'){va=a.nom.toLowerCase();vb=b.nom.toLowerCase();}
+      else if(sortKey==='exo'){va=a.exercice||'9999-99-99';vb=b.exercice||'9999-99-99';}
+      else if(sortKey==='dl'){va=agDL(a.exercice)||'9999-99-99';vb=agDL(b.exercice)||'9999-99-99';}
+      else if(sortKey==='dag'){
+          const da = parseDag(a.dag), db = parseDag(b.dag);
+          va = da ? da.getTime() : 9999999999999; vb = db ? db.getTime() : 9999999999999;
+      }
+      else{const f=r=>r.conv?9999:dtDL(r);va=f(a);vb=f(b);}
+      return va<vb?-1*sortDir:va>vb?1*sortDir:0;
+  });
+
+  const getArr = (k) => sortKey === k ? (sortDir === 1 ? ' ▲' : ' ▼') : '';
+
+  document.getElementById('page-content').innerHTML=`<div class="filters">${FILTERS.map(([k,l])=>`<button class="fc ${filterKey===k?'on':''}" onclick="filterKey='${k}';pageSuivi()">${l}</button>`).join('')}<span style="margin-left:auto;font-size:11px;color:var(--g3)">${list.length} résultat(s)</span></div>
+  <div class="tw"><table><thead><tr>
+    <th class="th-sort" onclick="setSort('nom')">Copropriété${getArr('nom')}</th>
+    <th class="th-sort" onclick="setSort('exo')">Fin exercice${getArr('exo')}</th>
+    <th class="th-sort" onclick="setSort('dl')">Deadline légale${getArr('dl')}</th>
+    <th title="Comptes arrêtés">CPT</th><th title="Envoi CS">CS</th><th title="Validés">VAL</th>
+    <th class="th-sort" onclick="setSort('dag')">Date AG${getArr('dag')}</th>
+    <th title="Convoquée">CONV</th>
+    <th class="th-sort" onclick="setSort('urgence')">Délai / Statut${getArr('urgence')}</th>
+    <th>Points & Journal</th><th></th>
+  </tr></thead><tbody>
+  ${list.map(r=>{
+      const p=pct(r),u=urgLevel(r),rb=u==='over'||u==='hot'?'background:var(--row-red)':u==='warn'?'background:var(--row-warn)':'';
+      const lastLog = r.logs && r.logs.length > 0 ? r.logs[r.logs.length-1].txt : '';
+      return`<tr style="${rb}"><td><div style="display:flex;align-items:center;gap:7px"><div style="width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;background:${u==='over'||u==='hot'?'var(--redbg)':u==='warn'?'var(--orangebg)':'var(--g1)'};color:${u==='over'||u==='hot'?'var(--red)':u==='warn'?'var(--orange)':'var(--g4)'}">${r.nom.charAt(0)}</div><div><div style="font-weight:700;font-size:12px;color:var(--navy)">${r.nom}</div></div></div></td><td style="font-size:11px;color:var(--g4)">${r.exercice||'—'}</td><td style="font-size:11px;font-weight:700;color:${u==='over'||u==='hot'?'var(--red)':u==='warn'?'var(--orange)':u==='conv'?'var(--green)':'var(--g5)'}">${agDL(r.exercice)||'—'}</td><td style="text-align:center"><button class="tog ${r.cpt?'on':''}" onclick="tg(${r.id},'cpt')">${r.cpt?'✓':''}</button></td><td style="text-align:center"><button class="tog ${r.cs?'on':''}" onclick="tg(${r.id},'cs')">${r.cs?'✓':''}</button></td><td style="text-align:center"><button class="tog ${r.val?'on':''}" onclick="tg(${r.id},'val')">${r.val?'✓':''}</button></td><td style="font-size:12px;${r.dag?'font-weight:700;color:var(--navy)':'color:var(--g3)'}">${r.dag||'À planifier'}</td><td style="text-align:center"><button class="tog ${r.conv?'on':''}" onclick="tg(${r.id},'conv')">${r.conv?'✓':''}</button></td><td>${dlChip(r)}</td><td style="max-width:180px">${r.odj?`<div style="font-size:11px;line-height:1.4;color:var(--g5)">${r.odj.substring(0,65)}${r.odj.length>65?'...':''}</div>`:''} ${lastLog?`<div style="font-size:10.5px;color:var(--orange);margin-top:2px;line-height:1.2">⏱️ ${lastLog.substring(0,50)}${lastLog.length>50?'...':''}</div>`:''} ${r.dv?`<div style="font-size:10px;color:var(--blue);margin-top:2px">📄 ${r.dv.substring(0,30)}</div>`:''}</td><td><div style="display:flex;gap:3px"><button class="btn btn-xs" onclick="openDetail(${r.id})">✏️</button><button class="btn btn-xs btn-p" onclick="goIA(${r.id})">🤖</button></div></td></tr>`;}).join('')}
+  </tbody></table></div>`;
+}
+
+// ═══ NOUVELLE PAGE : CARTO & VISITES ═══
+function pageCarto() {
+    document.getElementById('page-actions').innerHTML = ``;
+    const total = copros.length;
+    const visites = copros.filter(c => c.visite).length;
+    const pct = total ? Math.round((visites / total) * 100) : 0;
+    
+    let html = `<div class="card" style="margin-bottom:20px">
+        <div class="card-t" style="margin-bottom:10px">📍 Campagne de visites annuelles</div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px">
+            <span><strong>${visites}</strong> sur ${total} immeubles visités</span>
+            <span style="color:var(--gold); font-weight:bold">${pct}%</span>
+        </div>
+        <div style="width:100%; height:8px; background:var(--g2); border-radius:10px; overflow:hidden;">
+            <div style="width:${pct}%; height:100%; background:var(--gold); transition:width 1s;"></div>
+        </div>
+    </div>`;
+
+    html += `<div class="carto-grid">`;
+    copros.forEach(r => {
+        html += `
+        <div class="card carto-card ${r.visite ? 'done' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start">
+                <div>
+                    <div style="font-size:14px; font-weight:800; color:var(--navy); margin-bottom:4px">${r.nom}</div>
+                    <div style="font-size:11px; color:var(--g4)">${r.lots ? r.lots + ' lots' : 'Lots N/C'}</div>
+                </div>
+                <div style="text-align:right">
+                    <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;font-weight:700;color:${r.visite?'var(--green)':'var(--g4)'}">
+                        <input type="checkbox" style="width:16px;height:16px" ${r.visite?'checked':''} onchange="tgVisite(${r.id}, this.checked);"> Visité
+                    </label>
+                </div>
+            </div>
+            <div style="margin-top:15px; padding-top:15px; border-top:1px solid var(--g2); display:flex; justify-content:space-between">
+                <button class="btn btn-xs" onclick="openDetail(${r.id})">Ouvrir fiche</button>
+                <button class="btn btn-xs btn-p" onclick="openRapportVisite(${r.id})">📝 Créer Rapport</button>
+            </div>
+        </div>`;
+    });
+    html += `</div>`;
+    document.getElementById('page-content').innerHTML = html;
+}
+
+function tgVisite(id, val) {
+    const r = copros.find(x => x.id === id);
+    if(r) { r.visite = val; saveAll(); pageCarto(); }
+}
+
+// ═══ NOUVELLE PAGE : SINISTRES ═══
+function pageSinistres() {
+    document.getElementById('page-actions').innerHTML = `<button class="btn btn-sm btn-p" onclick="openAddSinistre()">+ Déclarer un sinistre</button>`;
+    
+    if(sinistresList.length === 0) {
+        document.getElementById('page-content').innerHTML = `<div class="card"><div class="empty"><div class="ei">💧</div><div class="et">Aucun sinistre en cours.</div></div></div>`;
+        return;
+    }
+    
+    let html = `<div class="tw"><table><thead><tr><th>Copropriété</th><th>Date</th><th>Nature du Sinistre</th><th>N° Police / Réf</th><th>Date Expert</th><th>Statut</th><th></th></tr></thead><tbody>`;
+    sinistresList.forEach((s, idx) => {
+        const c = copros.find(x => x.id === s.cid);
+        html += `<tr>
+            <td><strong>${c ? esc(c.nom) : '—'}</strong></td>
+            <td>${s.date}</td>
+            <td>${esc(s.nature)}</td>
+            <td style="font-family:monospace; color:var(--g5)">${esc(s.police)}</td>
+            <td><strong style="color:var(--orange)">${s.expert || 'À définir'}</strong></td>
+            <td>
+                <select class="btn btn-xs" style="padding:3px 5px" onchange="chgSinSt(${idx},this.value)">
+                    <option ${s.stat==='Déclaré'?'selected':''}>Déclaré</option>
+                    <option ${s.stat==='Expertise attente'?'selected':''}>Expertise attente</option>
+                    <option ${s.stat==='Devis en cours'?'selected':''}>Devis en cours</option>
+                    <option ${s.stat==='Travaux'?'selected':''}>Travaux</option>
+                    <option ${s.stat==='Clôturé'?'selected':''}>Clôturé</option>
+                </select>
+            </td>
+            <td><button class="btn btn-xs btn-d" onclick="delSinistre(${idx})">✕</button></td>
+        </tr>`;
+    });
+    html += `</tbody></table></div>`;
+    document.getElementById('page-content').innerHTML = html;
+}
+
+function openAddSinistre() {
+    let html = `
+    <div class="g2">
+        <div class="fg"><div class="fl">Copropriété *</div><select id="sin-cid">${copros.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('')}</select></div>
+        <div class="fg"><div class="fl">Date du sinistre *</div><input type="date" id="sin-date" value="${new Date().toISOString().split('T')[0]}"></div>
+    </div>
+    <div class="fg"><div class="fl">Nature du sinistre *</div><input id="sin-nat" placeholder="Ex : Dégât des eaux toiture, refoulement EU..."></div>
+    <div class="g2">
+        <div class="fg"><div class="fl">N° de police d'assurance / Réf dossier</div><input id="sin-pol" placeholder="Ex : AXA 123456789"></div>
+        <div class="fg"><div class="fl">Date passage expert</div><input type="date" id="sin-exp"></div>
+    </div>
+    <div class="fg"><div class="fl">Statut</div><select id="sin-stat"><option>Déclaré</option><option>Expertise attente</option><option>Devis en cours</option><option>Travaux</option><option>Clôturé</option></select></div>
+    `;
+    openModal('Déclarer un sinistre', html, [
+        {label:'Annuler', fn:closeModal},
+        {label:'Enregistrer', cls:'btn-p', fn:() => {
+            const cid = parseInt(document.getElementById('sin-cid').value);
+            const nature = (document.getElementById('sin-nat').value||'').trim();
+            if(!cid || !nature) { alert('La copropriété et la nature sont obligatoires.'); return; }
+            sinistresList.push({
+                cid: cid,
+                date: document.getElementById('sin-date').value,
+                nature: nature,
+                police: document.getElementById('sin-pol').value,
+                expert: document.getElementById('sin-exp').value,
+                stat: document.getElementById('sin-stat').value
+            });
+            saveAll(); closeModal(); pageSinistres();
+        }}
+    ]);
+}
+function chgSinSt(idx, val) { sinistresList[idx].stat = val; saveAll(); }
+function delSinistre(idx) { if(confirm('Supprimer ce sinistre ?')) { sinistresList.splice(idx, 1); saveAll(); pageSinistres(); } }
+
+// ═══ PAGE POST-AG ═══
+function pagePostAG() {
+    document.getElementById('page-actions').innerHTML = ``;
+    const now = new Date();
+    
+    const pastAGs = copros.filter(c => {
+        if(c.val) return true;
+        if(!c.dag) return false;
+        const dt = parseDag(c.dag);
+        return dt && dt < now;
+    }).sort((a,b) => {
+        const doneA = a.fiche && a.fiche.ficheDone;
+        const doneB = b.fiche && b.fiche.ficheDone;
+        if (doneA !== doneB) return doneA ? 1 : -1;
+        const da = parseDag(a.dag), db = parseDag(b.dag);
+        return (da ? da.getTime() : 0) - (db ? db.getTime() : 0); 
+    });
+
+    if (pastAGs.length === 0) {
+        document.getElementById('page-content').innerHTML = `<div class="card"><div class="empty"><div class="ei">🏁</div><div class="et">Aucune Assemblée Générale passée à traiter pour le moment.</div></div></div>`;
+        return;
+    }
+
+    let html = `<div class="sdiv">🏁 Suivi des actions Post-AG (Ordre chronologique)</div>`;
+    html += `<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap:15px">`;
+    
+    html += pastAGs.map(r => {
+        const isDone = r.fiche && r.fiche.ficheDone;
+        return `
+        <div class="card postag-card ${isDone ? 'done' : ''}">
+            <div class="card-hd">
+                <div>
+                    <div class="card-t" style="${isDone ? 'text-decoration:line-through;color:var(--g4)' : ''}">${r.nom}</div>
+                    <div style="font-size:11px;color:var(--g4)">AG du ${r.dag||'—'}</div>
+                </div>
+                <div style="display:flex;gap:10px">
+                    <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;font-weight:800;color:${isDone?'var(--green)':'var(--orange)'}">
+                        <input type="checkbox" style="width:auto;height:auto" ${isDone?'checked':''} onchange="tgFicheDone(${r.id}, this.checked);"> ✅ Fiche validée
+                    </label>
+                </div>
+            </div>
+            <div class="fg">
+                <div class="fl" style="color:var(--blue)">Tâches et décisions à traiter :</div>
+                <textarea onchange="updatePostAG(${r.id}, this.value)" rows="3" placeholder="Ex: Relancer l'assureur, commander le badge, faire l'appel de fonds travaux...">${r.actPost || ''}</textarea>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap">
+               <button class="btn btn-xs" onclick="openDetail(${r.id})">✏️ Fiche AG</button>
+               <button class="btn btn-xs btn-p" onclick="openFicheLiaison(${r.id})">📝 Fiche liaison</button>
+               <button class="btn btn-xs" style="background:var(--orangebg);color:var(--orange);border-color:var(--orange)" onclick="addRapportVisite(${r.id})">🏗️ Créer rapport</button>
+               <button class="btn btn-xs" style="background:var(--bluebg);color:var(--blue);border-color:var(--blue)" onclick="viewRapports(${r.id})">📋 Voir rapports</button>
+            </div>
+        </div>
+        `;
+    }).join('');
+    
+    html += `</div>`;
+    document.getElementById('page-content').innerHTML = html;
+}
+
+function updatePostAG(id, val) { const r = copros.find(x => x.id === id); if (r) { r.actPost = val; saveAll(); } }
+function tgFicheDone(id, val) { const r = copros.find(x => x.id === id); if (r) { r.fiche.ficheDone = val; saveAll(); pagePostAG(); } }
+function tgChk(id, idx, val) { const r = copros.find(x => x.id === id); if (r && r.chk) { r.chk[idx] = val ? 1 : 0; saveAll(); openDetail(id); } }
+
+// ═══ FICHE DE LIAISON COMPTA ═══
+function openFicheLiaison(id) {
+    tempFicheId = id;
+    const c = copros.find(x => x.id === id);
+    if (!c) return;
+    
+    const dt = parseDag(c.dag);
+    const dateAGFormat = dt ? dt.toLocaleDateString('fr-FR') : '';
+
+    let html = `
+    <div style="font-size:11px;color:var(--g4);margin-bottom:15px">Pré-remplissez les informations ci-dessous. Le document s'imprimera avec la mise en page exacte demandée par la comptabilité.</div>
+    <div class="g3">
+        <div class="fg"><div class="fl">N° d'immeuble</div><input id="fl-numImm" value="${c.fiche.numImm||''}" placeholder="Ex: 1234"></div>
+        <div class="fg"><div class="fl">Type d'AG</div><select id="fl-type"><option ${c.fiche.typeAG==='Ordinaire'?'selected':''}>Ordinaire</option><option ${c.fiche.typeAG==='Extraordinaire'?'selected':''}>Extraordinaire</option></select></div>
+        <div class="fg"><div class="fl">Date d'AG</div><input value="${dateAGFormat}" disabled style="background:var(--g1)"></div>
+    </div>
+    <div class="sdiv">💶 Budgets & Comptes</div>
+    <div class="g3">
+        <div class="fg"><div class="fl">Budget voté Année N (€)</div><input id="fl-budN" value="${c.fiche.budN||''}"></div>
+        <div class="fg"><div class="fl">Budget voté Année N+1 (€)</div><input id="fl-budN1" value="${c.fiche.budN1||''}"></div>
+        <div class="fg"><div class="fl" style="margin-top:18px"><label><input type="checkbox" id="fl-budModif" ${c.fiche.budModif?'checked':''}> Budget Modifié en AG</label></div></div>
+    </div>
+    <div class="g2">
+        <div class="fg"><div class="fl">Comptes approuvés (Montant €)</div><input id="fl-cptApp" value="${c.fiche.cptApp||''}"></div>
+        <div class="fg"><div class="fl">Fonds ALUR / Avance tréso.</div><input id="fl-alur" value="${c.fiche.alur||''}"></div>
+    </div>
+    <div class="sdiv">📄 Contrat & Honoraires</div>
+    <div class="g3">
+        <div class="fg"><div class="fl">Honoraires syndic TTC (€)</div><input id="fl-hono" value="${c.hono||''}"></div>
+        <div class="fg"><div class="fl">Honoraires N-1 TTC (€)</div><input id="fl-honoN1" value="${c.fiche.honoN1||''}"></div>
+        <div class="fg"><div class="fl">Date fin de contrat</div><input value="${c.fin||''}" disabled style="background:var(--g1)"></div>
+    </div>
+    <div class="sdiv">🛠️ Travaux & Appels de fonds</div>
+    <div id="fl-travaux-container"></div>
+    <button class="btn btn-xs" style="margin-bottom:15px" onclick="addFicheTravail()">+ Ajouter des travaux</button>
+    <div class="sdiv">📝 Observations & Procédures</div>
+    <div class="fg"><div class="fl">Procédure(s) en cours</div><textarea id="fl-proc" rows="2">${c.fiche.proc||''}</textarea></div>
+    <div class="fg"><div class="fl">Informations diverses</div><textarea id="fl-info" rows="2">${c.fiche.info||''}</textarea></div>
+    `;
+
+    openModal('Fiche de Liaison : ' + c.nom, html, [
+        {label: 'Annuler', fn: closeModal},
+        {label: '💾 Enregistrer sans imprimer', fn: () => saveFicheLiaison(id, false)},
+        {label: '🖨️ Enregistrer & Imprimer (Valide la fiche)', cls: 'btn-p', fn: () => saveFicheLiaison(id, true)}
+    ], true); 
+    renderFicheTravaux();
+}
+
+function addFicheTravail() { const c = copros.find(x => x.id === tempFicheId); c.fiche.travaux.push({ cle: '', resol: '', detail: '', fourn: '', ttc: '', hono: '', app: '', date: '', com: '' }); renderFicheTravaux(); }
+function updateFicheTravail(idx, field, val) { const c = copros.find(x => x.id === tempFicheId); c.fiche.travaux[idx][field] = val; }
+function removeFicheTravail(idx) { const c = copros.find(x => x.id === tempFicheId); c.fiche.travaux.splice(idx, 1); renderFicheTravaux(); }
+
+function renderFicheTravaux() {
+    const c = copros.find(x => x.id === tempFicheId);
+    const container = document.getElementById('fl-travaux-container');
+    if(c.fiche.travaux.length === 0) { container.innerHTML = '<div style="font-size:11px;color:var(--g3);margin-bottom:10px">Aucun travaux saisi.</div>'; return; }
+    let html = '';
+    c.fiche.travaux.forEach((t, i) => {
+        html += `
+        <div style="background:var(--g1); padding:8px; border-radius:6px; margin-bottom:8px; position:relative;">
+            <button onclick="removeFicheTravail(${i})" style="position:absolute; top:5px; right:5px; background:none; border:none; color:var(--red); cursor:pointer">✖</button>
+            <div class="g3" style="gap:5px">
+                <div class="fg"><div class="fl">Clé répart.</div><input value="${esc(t.cle)}" onchange="updateFicheTravail(${i},'cle',this.value)"></div>
+                <div class="fg"><div class="fl">N° résol.</div><input value="${esc(t.resol)}" onchange="updateFicheTravail(${i},'resol',this.value)"></div>
+                <div class="fg"><div class="fl">Détail</div><input value="${esc(t.detail)}" onchange="updateFicheTravail(${i},'detail',this.value)"></div>
+                <div class="fg"><div class="fl">Fournisseur</div><input value="${esc(t.fourn)}" onchange="updateFicheTravail(${i},'fourn',this.value)"></div>
+                <div class="fg"><div class="fl">Total TTC</div><input value="${esc(t.ttc)}" onchange="updateFicheTravail(${i},'ttc',this.value)"></div>
+                <div class="fg"><div class="fl">Honoraires TTC</div><input value="${esc(t.hono)}" onchange="updateFicheTravail(${i},'hono',this.value)"></div>
+                <div class="fg"><div class="fl">Montant appeler</div><input value="${esc(t.app)}" onchange="updateFicheTravail(${i},'app',this.value)"></div>
+                <div class="fg"><div class="fl">Date exigibilité</div><input value="${esc(t.date)}" onchange="updateFicheTravail(${i},'date',this.value)"></div>
+                <div class="fg"><div class="fl">Commentaires</div><input value="${esc(t.com)}" onchange="updateFicheTravail(${i},'com',this.value)"></div>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function saveFicheLiaison(id, doPrint) {
+    const c = copros.find(x => x.id === id);
+    c.fiche.numImm = document.getElementById('fl-numImm').value;
+    c.fiche.typeAG = document.getElementById('fl-type').value;
+    c.fiche.budN = document.getElementById('fl-budN').value;
+    c.fiche.budN1 = document.getElementById('fl-budN1').value;
+    c.fiche.budModif = document.getElementById('fl-budModif').checked;
+    c.fiche.cptApp = document.getElementById('fl-cptApp').value;
+    c.fiche.alur = document.getElementById('fl-alur').value;
+    c.hono = document.getElementById('fl-hono').value; 
+    c.fiche.honoN1 = document.getElementById('fl-honoN1').value;
+    c.fiche.proc = document.getElementById('fl-proc').value;
+    c.fiche.info = document.getElementById('fl-info').value;
+    if(doPrint) c.fiche.ficheDone = true;
+    saveAll();
+    if(doPrint) { printFicheLiaison(id); } else { closeModal(); if(curPage==='postag') pagePostAG(); }
+}
+
+function printFicheLiaison(id) {
+    const c = copros.find(x => x.id === id);
+    const dt = parseDag(c.dag);
+    const dateAGFormat = dt ? dt.toLocaleDateString('fr-FR') : '';
+    const d = new Date();
+    const dateRemise = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    const travauxPrint = [...c.fiche.travaux];
+    while(travauxPrint.length < 4) { travauxPrint.push({ cle: '', resol: '', detail: '', fourn: '', ttc: '', hono: '', app: '', date: '', com: '' }); }
+    const w = window.open('','_blank');
+    w.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr"><head><meta charset="UTF-8"><title>Fiche de liaison - ${esc(c.nom)}</title><style>body { font-family: Arial, sans-serif; font-size: 13px; line-height: 1.4; color: #000; padding: 20px; max-width: 900px; margin: 0 auto; } h1 { text-align: center; font-size: 18px; text-decoration: underline; margin-bottom: 25px; font-weight: bold; } table { width: 100%; border-collapse: collapse; margin-bottom: 20px; table-layout: fixed; } th, td { border: 1px solid #000; padding: 8px; text-align: left; vertical-align: top; word-wrap: break-word; } .bg { background-color: #e9ecef; font-weight: bold; } .center { text-align: center; } @media print { body { padding: 0; } }</style></head>
+    <body>
+        <h1>Fiche de liaison Gestionnaire / Comptable suite à Assemblée Générale</h1>
+        <table><tr><td class="bg" style="width:50%">Nom et adresse de la copropriété, SDC ,N° d’immeuble</td><td style="width:50%"><strong>${esc(c.nom)} ${c.fiche.numImm ? ' — N° ' + esc(c.fiche.numImm) : ''}</strong></td></tr><tr><td class="bg">GESTIONNAIRE AJ</td><td>Alex Jacquot</td></tr></table>
+        <table><tr><td class="bg" style="width:20%">AG du</td><td style="width:30%">${dateAGFormat}</td><td class="center">${c.fiche.typeAG === 'Ordinaire' ? '<strong>X</strong> Ordinaire' : 'Ordinaire'}</td><td class="center">${c.fiche.typeAG === 'Extraordinaire' ? '<strong>X</strong> Extraordinaire' : 'Extraordinaire'}</td></tr></table>
+        <table><tr><td class="bg" style="width:25%">Budgets votés</td><td style="width:25%">Année N = <strong>${esc(c.fiche.budN)} €</strong></td><td style="width:25%">Année N+1 = <strong>${esc(c.fiche.budN1)} €</strong></td><td style="width:25%">${c.fiche.budModif ? '<strong>X</strong> Modifié' : 'Modifié'}</td></tr></table>
+        <table><tr><td class="bg" style="width:25%">Comptes approuvés</td><td style="width:25%">Comptes approuvés : <strong>${esc(c.fiche.cptApp)} €</strong></td><td class="bg" style="width:25%">Conseil syndical :</td><td style="width:25%">${esc(c.csName)}</td></tr></table>
+        <table><tr><td class="bg" style="width:40%">Fonds ALUR Avance de trésorerie</td><td style="width:30%"><strong>${esc(c.fiche.alur)}</strong></td><td style="width:30%">A ajuster</td></tr></table>
+        <table><tr><td class="bg" style="width:20%">Honoraires syndic TTC</td><td style="width:15%"><strong>${c.hono || ''} €</strong></td><td class="bg" style="width:25%">Honoraires syndic TTC N-1</td><td style="width:15%"><strong>${esc(c.fiche.honoN1)} €</strong></td><td class="bg" style="width:15%">Date fin de contrat</td><td style="width:10%"><strong>${c.fin||''}</strong></td></tr></table>
+        <div style="font-weight:bold; margin-bottom:5px">TRAVAUX :</div>
+        <table style="font-size:11px"><tr class="bg center"><th style="width:8%">Clé de répart</th><th style="width:8%">N° résol</th><th style="width:18%">Détail des travaux</th><th style="width:12%">Fournisseur</th><th style="width:10%">Total Travaux TTC (€)</th><th style="width:10%">Hono. syndic TTC (€)</th><th style="width:10%">Montant à appeler TTC (€)</th><th style="width:10%">Date d'exigibilité</th><th style="width:14%">Commentaires</th></tr>
+        ${travauxPrint.map(t => `<tr><td class="center">${esc(t.cle)}</td><td class="center">${esc(t.resol)}</td><td>${esc(t.detail)}</td><td>${esc(t.fourn)}</td><td class="center">${esc(t.ttc)}</td><td class="center">${esc(t.hono)}</td><td class="center">${esc(t.app)}</td><td class="center">${esc(t.date)}</td><td>${esc(t.com)}</td></tr>`).join('')}</table>
+        <table><tr><td class="bg" style="width:20%">Procédure</td><td style="width:80%">${esc(c.fiche.proc)}</td></tr><tr><td class="bg">Info diverses</td><td>${esc(c.fiche.info)}</td></tr></table>
+        <div style="text-align:right; font-weight:bold; margin-top:20px; font-size:14px">Date de Remise en Compta : ${dateRemise}</div>
+    </body></html>`);
+    w.document.close();
+    setTimeout(() => { w.print(); closeModal(); if(curPage==='postag') pagePostAG(); }, 250);
+}
+
+function dropAG(e, monTime, targetDayIdx) {
+    e.preventDefault();
+    const id = parseInt(e.dataTransfer.getData('id'));
+    const c = copros.find(x => x.id === id);
+    if(!c || !c.dag) return;
+    const oldDate = parseDag(c.dag);
+    const newDate = new Date(monTime);
+    newDate.setDate(newDate.getDate() + (targetDayIdx - 1));
+    if(oldDate) newDate.setHours(oldDate.getHours(), oldDate.getMinutes());
+    else newDate.setHours(17, 0);
+    const dd = String(newDate.getDate()).padStart(2, '0');
+    const mm = String(newDate.getMonth() + 1).padStart(2, '0');
+    const hh = String(newDate.getHours()).padStart(2, '0');
+    const mn = String(newDate.getMinutes()).padStart(2, '0');
+    c.dag = `${dd}/${mm} à ${hh}h${mn}`;
+    saveAll(); pageCalendrier(); updateBadge();
+}
+
+function tg(id,field){const r=copros.find(x=>x.id===id);if(!r)return;r[field]=r[field]?0:1;saveAll();updateBadge();if(curPage==='suivi')pageSuivi();if(curPage==='cockpit')pageCockpit();if(curPage==='calendrier')pageCalendrier();if(curPage==='postag')pagePostAG();}
+
+// ═══ AJOUT D'UNE NOTE AU JOURNAL DE BORD ═══
+function addLog(id, txt) {
+    if(!txt.trim()) return;
+    const r = copros.find(x => x.id === id);
+    if(!r) return;
+    r.logs.push({ dt: new Date().toISOString(), txt: txt.trim() });
+    document.getElementById('new-log-'+id).value = '';
+    saveAll();
+    const box = document.getElementById(`modal-logs-${id}`);
+    box.innerHTML = r.logs.map(l => `<div class="log-item"><span class="log-date">[${fLogDate(l.dt)}]</span><span style="flex:1">${esc(l.txt)}</span></div>`).join('');
+    box.scrollTop = box.scrollHeight; 
+    if(curPage==='suivi') pageSuivi();
+}
+
+// ═══ DETAIL MODAL (AVEC CHECKLIST GESTIONNAIRE & EMAILS) ═══
+function openDetail(id){
+  const r=copros.find(x=>x.id===id);if(!r)return;
+  const dl=agDL(r.exercice),dDays=dtDL(r),u=urgLevel(r);
+  
+  let chkHtml = CHK_LABELS.map((lbl, idx) => `
+    <label class="chk-row ${r.chk[idx] ? 'done' : ''}">
+       <input type="checkbox" ${r.chk[idx] ? 'checked' : ''} onchange="tgChk(${id}, ${idx}, this.checked)">
+       ${lbl}
+    </label>
+  `).join('');
+
+  openModal(r.nom,`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">${progB(pct(r))}${dlChip(r)}<span style="font-size:11px;color:var(--g4)">Deadline légale : <strong>${dl||'—'}</strong></span></div>
+  <div class="ck-grid">${[['cpt','Comptes arrêtés'],['cs','Envoi CS'],['val','Validés'],['conv','Convoquée']].map(([f,l])=>`<div class="ck-box ${r[f]?'on':''}" onclick="tgModal(${id},'${f}')"><div class="ck-ic">${r[f]?'✅':'⭕'}</div><div class="ck-lb">${l}</div></div>`).join('')}</div>
+  <div class="g2"><div class="fg"><div class="fl">Fin d'exercice (arrêté de comptes)</div><input type="date" id="d-exo" value="${r.exercice||''}"></div><div class="fg"><div class="fl">Fin de contrat syndic</div><input type="date" id="d-fin" value="${r.fin||''}"></div></div>
+  <div class="fg"><div class="fl">Date AG prévue</div><input id="d-dag" value="${r.dag||''}" placeholder="Ex : 08/04 à 17h00"></div>
+  <div class="fg"><div class="fl">Points ODJ / Travaux</div><textarea id="d-odj" rows="3">${r.odj||''}</textarea></div>
+  <div class="g2">
+    <div class="fg">
+        <div class="fl">☑️ Checklist Pré-AG (Gestionnaire)</div>
+        <div class="chk-list card" style="padding:10px; margin-bottom:5px">${chkHtml}</div>
+        <div class="fl" style="margin-top:8px">À prévoir</div><textarea id="d-ap" rows="2">${r.ap||''}</textarea>
+    </div>
+    <div class="fg">
+        <div class="fl">Journal de bord ⏱️</div>
+        <div class="log-box" id="modal-logs-${id}" style="height:165px; max-height:none;">
+            ${r.logs.length ? r.logs.map(l => `<div class="log-item"><span class="log-date">[${fLogDate(l.dt)}]</span><span style="flex:1">${esc(l.txt)}</span></div>`).join('') : '<div style="font-size:10px;color:var(--g3)">Aucune note historique.</div>'}
+        </div>
+        <input id="new-log-${id}" placeholder="Ajouter un événement + Entrée..." onkeydown="if(event.key==='Enter')addLog(${id},this.value)">
+        <button class="btn btn-xs" style="margin-top:5px" onclick="printBilan(${id})">📊 Imprimer Bilan d'Activité</button>
+    </div>
+  </div>
+  <div class="fg"><div class="fl">Devis en cours</div><input id="d-dv" value="${r.dv||''}" placeholder="Ex : BESSE OUI, En attente..."></div>
+  
+  <div class="sdiv">👤 Conseil Syndical & Actions Rapides</div>
+  <div class="g3">
+    <div class="fg"><div class="fl">Président CS (Nom)</div><input id="d-csn" value="${r.csName||''}" placeholder="M. Dupont"></div>
+    <div class="fg"><div class="fl">Téléphone</div><input id="d-csp" value="${r.csPhone||''}" placeholder="06..."></div>
+    <div class="fg"><div class="fl">Email</div><input id="d-cse" value="${r.csEmail||''}" placeholder="@"></div>
+  </div>
+  <div style="display:flex; gap:8px; margin-top:8px; margin-bottom:15px; flex-wrap:wrap;">
+      <button class="btn btn-xs" style="background:var(--bluebg); color:var(--blue); border-color:var(--blue)" onclick="sendEmail(${id}, 'comptes')">✉️ Envoyer les comptes</button>
+      <button class="btn btn-xs" style="background:var(--bluebg); color:var(--blue); border-color:var(--blue)" onclick="sendEmail(${id}, 'odj')">✉️ Projet ODJ au CS</button>
+      <button class="btn btn-xs" style="background:var(--orangebg); color:var(--orange); border-color:var(--orange)" onclick="sendEmail(${id}, 'devis')">✉️ Demander un Devis</button>
+      <button class="btn btn-xs" style="background:var(--redbg); color:var(--red); border-color:var(--red)" onclick="sendEmail(${id}, 'quorum')">📢 Relance Quorum</button>
+  </div>
+  `,[
+    {label:'Annuler',fn:closeModal},
+    {label:'🖥️ Mode Réunion CS',fn:()=>openModeReunion(id)},
+    {label:'💾 Enregistrer',cls:'btn-p',fn:()=>saveDetail(id)},
+  ], true);
+  
+  setTimeout(() => {
+     const box = document.getElementById(`modal-logs-${id}`);
+     if(box) box.scrollTop = box.scrollHeight;
+  }, 10);
+}
+function tgModal(id,f){const r=copros.find(x=>x.id===id);if(!r)return;r[f]=r[f]?0:1;saveAll();updateBadge();openDetail(id);if(curPage==='suivi')pageSuivi();if(curPage==='cockpit')pageCockpit();if(curPage==='calendrier')pageCalendrier();if(curPage==='postag')pagePostAG();}
+function saveDetail(id){const r=copros.find(x=>x.id===id);if(!r)return;
+  r.exercice=document.getElementById('d-exo').value;r.fin=document.getElementById('d-fin').value;r.dag=document.getElementById('d-dag').value;
+  r.odj=document.getElementById('d-odj').value;r.ap=document.getElementById('d-ap').value;r.dv=document.getElementById('d-dv').value;
+  r.csName=document.getElementById('d-csn').value;r.csPhone=document.getElementById('d-csp').value;r.csEmail=document.getElementById('d-cse').value;
+  saveAll();closeModal();updateBadge();if(curPage==='suivi')pageSuivi();if(curPage==='cockpit')pageCockpit();if(curPage==='calendrier')pageCalendrier();if(curPage==='postag')pagePostAG();
+}
+
+// ═══ AJOUTER IMMEUBLE ═══
+function openAddImmeuble(){
+  openModal('Ajouter un immeuble',`<div class="fg"><div class="fl">Nom / adresse du SDC *</div><input id="a-nom" placeholder="Ex : 15 Rue de la Paix, 44 Rue Isabey..."></div>
+  <div class="g2"><div class="fg"><div class="fl">Fin d'exercice comptable * <span style="font-weight:400;color:var(--g4)">(arrêté de comptes)</span></div><input type="date" id="a-exo"><div style="font-size:10px;color:var(--g4);margin-top:3px">La deadline légale AG = fin exercice + 6 mois (calculée automatiquement)</div></div><div class="fg"><div class="fl">Fin de contrat syndic</div><input type="date" id="a-fin"></div></div>
+  <div class="fg"><div class="fl">Date AG prévue</div><input id="a-dag" placeholder="Ex : 08/04 à 17h00"></div>
+  <div class="fg"><div class="fl">Points ODJ particuliers</div><textarea id="a-odj" rows="2" placeholder="Travaux à voter, résolutions particulières..."></textarea></div>
+  <div class="g2"><div class="fg"><div class="fl">Honoraires syndic (€/an)</div><input type="number" id="a-hono" placeholder="0"></div><div class="fg"><div class="fl">Nombre de lots</div><input type="number" id="a-lots" placeholder="0"></div></div>`,[
+    {label:'Annuler',fn:closeModal},
+    {label:'✓ Ajouter l\'immeuble',cls:'btn-p',fn:()=>{
+      const nom=(document.getElementById('a-nom').value||'').trim(),exo=document.getElementById('a-exo').value;
+      if(!nom){alert('Le nom est obligatoire.');return;}
+      if(!exo){alert('La date de fin d\'exercice est obligatoire.');return;}
+      copros.push({id:Date.now(),nom,exercice:exo,fin:document.getElementById('a-fin').value,dag:document.getElementById('a-dag').value,odj:document.getElementById('a-odj').value,cpt:0,cs:0,val:0,conv:0,ap:'',dv:'',logs:[],actPost:'',chk:[0,0,0,0,0,0],visite:false,hono:document.getElementById('a-hono').value||'',lots:document.getElementById('a-lots').value||''});
+      saveAll();closeModal();updateBadge();if(curPage==='suivi')pageSuivi();if(curPage==='cockpit')pageCockpit();if(curPage==='calendrier')pageCalendrier();if(curPage==='postag')pagePostAG();if(curPage==='carto')pageCarto();
+    }},
+  ]);
+}
+function exportCSV(){let csv='Copropriété;Fin exercice;Deadline AG légale;Fin contrat;Comptes;CS;Validés;Date AG;Convoquée;Devis;ODJ;Actions Post-AG;Journal\n';copros.forEach(r=>{csv+=`"${r.nom}";"${r.exercice}";"${agDL(r.exercice)||''}";"${r.fin}";"${r.cpt?'OUI':''}";"${r.cs?'OUI':''}";"${r.val?'OUI':''}";"${r.dag}";"${r.conv?'OUI':''}";"${r.dv}";"${r.odj}";"${r.actPost}";"${r.logs.map(l=>'['+fLogDate(l.dt)+'] '+l.txt).join(' | ')}"\n`;});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='cockpit_ag_2026.csv';a.click();}
+
+// ═══ ODJ ═══
+function renderOI(){const el=document.getElementById('odj-list');if(!el)return;el.innerHTML=odjItems.length?odjItems.map((it,i)=>`<div class="odj-it"><div class="odj-n">${i+1}</div><div style="flex:1"><div style="font-size:12.5px;font-weight:700">${esc(it.t)}</div><div style="font-size:10.5px;color:var(--g4)">Majorité : ${it.m}</div></div><button onclick="odjItems.splice(${i},1);renderOI()" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:16px;line-height:1">×</button></div>`).join(''):'<div style="font-size:12px;color:var(--g3);padding:6px 0">Aucune résolution ajoutée.</div>';}
+function pageODJ(){document.getElementById('page-actions').innerHTML=`<button class="btn btn-sm btn-p" onclick="openCreateODJ()">+ Créer un ODJ</button>`;document.getElementById('page-content').innerHTML=odjsList.length===0?`<div class="card"><div class="empty"><div class="ei">📋</div><div class="et">Aucun ODJ créé.</div></div></div>`:odjsList.map(o=>{const c=copros.find(x=>x.id===o.cid);return`<div class="card"><div class="card-hd"><div><div class="card-t">${c?c.nom:'—'}</div><div style="font-size:11px;color:var(--g4)">AG du ${o.dag} · ${o.items.length} résolution(s)</div></div><div style="display:flex;gap:7px"><button class="btn btn-sm" onclick="printODJ(${o.id})">🖨️ Imprimer</button><button class="btn btn-sm btn-d" onclick="delODJ(${o.id})">Supprimer</button></div></div>${o.items.map((it,i)=>`<div class="odj-it"><div class="odj-n">${i+1}</div><div><div style="font-size:12.5px;font-weight:700">${esc(it.t)}</div><div style="font-size:10.5px;color:var(--g4)">Majorité : ${it.m}</div></div></div>`).join('')}</div>`;}).join('');}
+function openCreateODJ(){odjItems=[{t:"Approbation des comptes de l'exercice écoulé",m:"Article 24"}];openModal('Créer un ordre du jour',`<div class="g2" style="margin-bottom:12px"><div class="fg"><div class="fl">Copropriété</div><select id="oc">${copros.map(c=>`<option value="${c.id}">${c.nom}${c.dag?' · '+c.dag:''}</option>`).join('')}</select></div><div class="fg"><div class="fl">Date AG</div><input type="date" id="od" value="${new Date().toISOString().split('T')[0]}"></div></div><div style="margin-bottom:12px"><div class="fl" style="margin-bottom:6px">Résolutions prédéfinies</div><div style="display:flex;flex-wrap:wrap;gap:5px">${ODJ_P.map(r=>`<button class="btn btn-sm" onclick="odjItems.push({t:'${r.t.replace(/'/g,"\\'")}',m:'${r.m}'});renderOI()">+ ${r.t.substring(0,26)}${r.t.length>26?'...':''}</button>`).join('')}</div></div><div id="odj-list" style="margin-bottom:12px"></div><div class="g2" style="margin-bottom:8px"><div class="fg"><div class="fl">Résolution libre</div><input id="ort" placeholder="Intitulé..."></div><div class="fg"><div class="fl">Majorité</div><select id="orm"><option>Article 24</option><option>Article 25</option><option>Article 25-1</option><option>Article 26</option><option>Unanimité</option><option>—</option></select></div></div><button class="btn btn-sm" onclick="addFreeODJ()">+ Ajouter résolution</button>`,[{label:'Annuler',fn:closeModal},{label:'💾 Enregistrer l\'ODJ',cls:'btn-p',fn:saveNewODJ}]);setTimeout(renderOI,0);}
+function addFreeODJ(){const t=(document.getElementById('ort').value||'').trim();if(!t)return;odjItems.push({t,m:document.getElementById('orm').value});document.getElementById('ort').value='';renderOI();}
+function saveNewODJ(){if(!odjItems.length){alert('Ajoutez au moins une résolution.');return;}odjsList.push({id:Date.now(),cid:parseInt(document.getElementById('oc').value),dag:document.getElementById('od').value,items:[...odjItems]});saveAll();closeModal();pageODJ();}
+function delODJ(id){if(!confirm('Supprimer ?'))return;odjsList=odjsList.filter(x=>x.id!==id);saveAll();pageODJ();}
+function printODJ(id){const o=odjsList.find(x=>x.id===id);if(!o)return;const c=copros.find(x=>x.id===o.cid);const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>ODJ</title><style>body{font-family:Georgia,serif;padding:50px;color:#111;max-width:720px;margin:0 auto}h1{text-align:center;font-size:22px;margin-bottom:4px}.sub{text-align:center;font-size:13px;color:#555;margin-bottom:30px}.item{margin:12px 0;padding:13px 15px;border:1px solid #ddd;border-radius:6px;page-break-inside:avoid}.num{font-weight:bold;color:#c9922a;display:block;margin-bottom:3px}.maj{font-size:11px;color:#888;margin-top:5px}footer{margin-top:40px;font-size:10px;color:#bbb;text-align:center;border-top:1px solid #eee;padding-top:10px}@media print{body{padding:0}}</style></head><body><h1>ORDRE DU JOUR</h1><div class="sub">${c?c.nom:''} — Assemblée Générale du ${o.dag}</div>${o.items.map((it,i)=>`<div class="item"><span class="num">RÉSOLUTION N°${i+1}</span>${esc(it.t)}<div class="maj">Majorité applicable : ${it.m}</div></div>`).join('')}<footer>Le Fil à l'Immo — Syndic professionnel · Nancy · ${new Date().toLocaleDateString('fr-FR')}</footer></body></html>`);w.document.close();w.print();}
+
+// ═══ DEVIS & OS ═══
+function pageDevis(){
+    document.getElementById('page-actions').innerHTML=`<button class="btn btn-sm" onclick="gotoPage('ia')">🤖 Générer résolutions IA</button><button class="btn btn-sm btn-p" onclick="openAddDevis()">+ Ajouter un devis</button>`;
+    const groups={}; devisList.forEach(d=>{const k=d.cid+'_'+d.obj;if(!groups[k])groups[k]={cid:d.cid,obj:d.obj,list:[]};groups[k].list.push(d);});
+    const gs=Object.values(groups);
+    document.getElementById('page-content').innerHTML=gs.length===0?`<div class="card"><div class="empty"><div class="ei">📑</div><div class="et">Aucun devis enregistré.</div></div></div>`:gs.map(g=>{
+        const c=copros.find(x=>x.id===g.cid),best=g.list.reduce((m,d)=>d.mt<m.mt?d:m,g.list[0]);
+        return`<div class="card"><div class="card-hd"><div><div class="card-t">${esc(g.obj)}</div><div style="font-size:11px;color:var(--g4)">${c?c.nom:'—'} · ${g.list.length} offre(s)</div></div><span class="badge bgo">${g.list.length} devis</span></div><table><thead><tr><th>Entreprise</th><th>Réf.</th><th>Date</th><th>Montant TTC</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${g.list.map(d=>`<tr style="${d.id===best.id&&g.list.length>1?'background:var(--greenbg)':''}"><td><strong>${esc(d.ent)}</strong>${d.id===best.id&&g.list.length>1?'<span class="badge bg" style="margin-left:6px">Mieux-disant</span>':''}</td><td style="font-size:11px;color:var(--g4)">${d.ref||'—'}</td><td style="font-size:11px">${d.dat||'—'}</td><td style="font-weight:700;${d.id===best.id&&g.list.length>1?'color:var(--green)':''}">${fmt(d.mt)}</td><td><select class="btn btn-xs" style="padding:3px 5px" onchange="chgDvSt(${d.id},this.value)"><option ${d.stat==='en attente AG'?'selected':''}>en attente AG</option><option ${d.stat==='retenu'?'selected':''}>retenu</option><option ${d.stat==='rejeté'?'selected':''}>rejeté</option><option ${d.stat==='en cours'?'selected':''}>en cours</option><option ${d.stat==='terminé'?'selected':''}>terminé</option></select></td><td><div style="display:flex;gap:3px"><button class="btn btn-xs" onclick="printOS(${d.id})">📄 Créer OS</button><button class="btn btn-xs btn-d" onclick="delDv(${d.id})">✕</button></div></td></tr>`).join('')}</tbody></table></div>`;
+    }).join('');
+}
+function chgDvSt(id,st){const d=devisList.find(x=>x.id===id);if(d){d.stat=st;saveAll();}}
+function delDv(id){if(!confirm('Supprimer ?'))return;devisList=devisList.filter(x=>x.id!==id);saveAll();pageDevis();}
+function openAddDevis(){openModal('Nouveau devis',`<div class="fg"><div class="fl">Objet des travaux *</div><input id="dv-o" placeholder="Ex : Remplacement palissades cour arrière"></div><div class="g2"><div class="fg"><div class="fl">Copropriété *</div><select id="dv-c">${copros.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('')}</select></div><div class="fg"><div class="fl">Entreprise *</div><input id="dv-e" placeholder="SARL..."></div><div class="fg"><div class="fl">Référence devis</div><input id="dv-r" placeholder="DEV-2026/..."></div><div class="fg"><div class="fl">Date devis</div><input type="date" id="dv-d" value="${new Date().toISOString().split('T')[0]}"></div><div class="fg"><div class="fl">Montant TTC (€)</div><input type="number" id="dv-m" value="0" step="0.01"></div><div class="fg"><div class="fl">Statut</div><select id="dv-s"><option>en attente AG</option><option>retenu</option><option>rejeté</option><option>en cours</option><option>terminé</option></select></div></div>`,[{label:'Annuler',fn:closeModal},{label:'Ajouter',cls:'btn-p',fn:()=>{const obj=(document.getElementById('dv-o').value||'').trim(),ent=(document.getElementById('dv-e').value||'').trim();if(!obj||!ent){alert('Objet et entreprise obligatoires.');return;}devisList.push({id:Date.now(),obj,ent,cid:parseInt(document.getElementById('dv-c').value),ref:document.getElementById('dv-r').value,dat:document.getElementById('dv-d').value,mt:parseFloat(document.getElementById('dv-m').value)||0,stat:document.getElementById('dv-s').value});saveAll();closeModal();pageDevis();}}]);}
+
+// ═══ PAGE CALENDRIER ═══
+function pageCalendrier(){
+  document.getElementById('page-actions').innerHTML=`<button class="btn btn-sm btn-p" onclick="openAddEvent()">+ Ajouter événement</button>`;
+  
+  let html = `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-t">📅 Calendrier AG 2026</div>
+      <div style="margin-top:12px">
+        <table class="tw"><thead><tr><th>Copropriété</th><th>Date AG</th><th>Heure</th><th>Exercice</th><th>Avancement</th></tr></thead><tbody>
+        ${copros.filter(r=>r.dag).sort((a,b)=>new Date(a.dag.split(' ')[0].split('/').reverse().join('-'))-new Date(b.dag.split(' ')[0].split('/').reverse().join('-'))).map(r=>{
+          const [d,h]=r.dag.split(' à ');
+          return '<tr><td><strong>'+esc(r.nom)+'</strong></td><td style="font-weight:700">'+d+'</td><td>'+(h||'—')+'</td><td style="font-size:11px;color:var(--g4)">'+r.exercice+'</td><td>'+progB(pct(r))+'</td></tr>';
+        }).join('')}
+        ${!copros.filter(r=>r.dag).length?'<tr><td colspan="5" style="text-align:center;color:var(--g3);padding:20px">Aucune AG planifiée</td></tr>':''}
+        </tbody></table>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-t">📋 Événements (AG, RDV Technique, RDV Sinistre)</div>
+      <div style="margin-top:12px">
+        ${eventsList.length === 0 ? 
+          '<div style="text-align:center;color:var(--g3);padding:20px">Aucun événement. Cliquez sur "+ Ajouter" pour en créer.</div>' 
+          : '<div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Copropriété</th><th>Titre</th><th>Détails</th><th></th></tr></thead><tbody>' + 
+            eventsList.sort((a,b)=>new Date(a.date)-new Date(b.date)).map(e => {
+              const c = copros.find(x => x.id === e.cid);
+              return '<tr style="background:' + (e.type==='AG'?'var(--goldbg)':e.type==='RDV Technique'?'var(--bluebg)':'var(--redbg)') + '"><td><strong>'+e.date+'</strong></td><td>'+e.type+'</td><td>'+esc(c?c.nom:'—')+'</td><td><strong>'+esc(e.title)+'</strong></td><td style="font-size:11px;color:var(--g4)">'+esc((e.description||'—').substring(0,50))+'</td><td style="text-align:center"><button class="btn btn-xs" onclick="editEvent('+e.id+')">✏️</button><button class="btn btn-xs btn-d" onclick="delEvent('+e.id+')">✕</button></td></tr>';
+            }).join('') + 
+            '</tbody></table></div>'
+        }
+      </div>
+    </div>`;
+  document.getElementById('page-content').innerHTML = html;
+}
+
+function openAddEvent() {
+  let html = `
+    <div class="g2">
+      <div class="fg"><div class="fl">Type *</div><select id="evt-type"><option>AG</option><option>RDV Technique</option><option>RDV Sinistre</option></select></div>
+      <div class="fg"><div class="fl">Date *</div><input type="date" id="evt-date" value="${new Date().toISOString().split('T')[0]}"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Copropriété *</div><select id="evt-cid">${copros.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join('')}</select></div>
+      <div class="fg"><div class="fl">Titre *</div><input id="evt-title" placeholder="Ex: AG Ordinaire 2026"></div>
+    </div>
+    <div class="fg"><div class="fl">Détails / Observations</div><textarea id="evt-desc" rows="2" placeholder="Heure, lieu, notes..."></textarea></div>
+  `;
+  openModal('📅 Ajouter un événement', html, [
+    {label:'Annuler', fn:closeModal},
+    {label:'Enregistrer', cls:'btn-p', fn:() => {
+      const type = document.getElementById('evt-type').value;
+      const date = document.getElementById('evt-date').value;
+      const cid = parseInt(document.getElementById('evt-cid').value);
+      const title = (document.getElementById('evt-title').value||'').trim();
+      if(!type||!date||!cid||!title){alert('Champs obligatoires');return;}
+      eventsList.push({id:Date.now(),type,date,cid,title,description:document.getElementById('evt-desc').value});
+      saveAll();closeModal();pageCalendrier();
+    }}
+  ]);
+}
+
+function editEvent(eid) {
+  const e = eventsList.find(x => x.id === eid);
+  if(!e) return;
+  const c = copros.find(x => x.id === e.cid);
+  let html = `
+    <div class="g2">
+      <div class="fg"><div class="fl">Type</div><select id="evt-type"><option ${e.type==='AG'?'selected':''}>AG</option><option ${e.type==='RDV Technique'?'selected':''}>RDV Technique</option><option ${e.type==='RDV Sinistre'?'selected':''}>RDV Sinistre</option></select></div>
+      <div class="fg"><div class="fl">Date</div><input type="date" id="evt-date" value="${e.date}"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Copropriété</div><select id="evt-cid">${copros.map(x=>`<option value="${x.id}" ${x.id===e.cid?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>
+      <div class="fg"><div class="fl">Titre</div><input id="evt-title" value="${esc(e.title)}"></div>
+    </div>
+    <div class="fg"><div class="fl">Détails</div><textarea id="evt-desc" rows="2">${esc(e.description||'')}</textarea></div>
+  `;
+  openModal('✏️ Modifier événement', html, [
+    {label:'Annuler', fn:closeModal},
+    {label:'Enregistrer', cls:'btn-p', fn:() => {
+      e.type = document.getElementById('evt-type').value;
+      e.date = document.getElementById('evt-date').value;
+      e.cid = parseInt(document.getElementById('evt-cid').value);
+      e.title = document.getElementById('evt-title').value;
+      e.description = document.getElementById('evt-desc').value;
+      saveAll();closeModal();pageCalendrier();
+    }}
+  ]);
+}
+
+function delEvent(eid) {
+  if(confirm('Supprimer cet événement?')){
+    eventsList = eventsList.filter(x => x.id !== eid);
+    saveAll();pageCalendrier();
+  }
+}
+
+// ═══ PAGE SINISTRES ═══
+function pageSinistres(){
+  document.getElementById('page-actions').innerHTML=`<button class="btn btn-sm btn-p" onclick="openAddSinistre()">+ Déclarer un sinistre</button>`;
+  
+  if(sinistresList.length === 0) {
+    document.getElementById('page-content').innerHTML=`<div class="card"><div class="empty"><div class="ei">💧</div><div class="et">Aucun sinistre déclaré</div></div></div>`;
+    return;
+  }
+  
+  const stats = {
+    total: sinistresList.length,
+    declares: sinistresList.filter(s=>s.stat==='Déclaré').length,
+    expertise: sinistresList.filter(s=>s.stat==='Expertise attente').length,
+    devis: sinistresList.filter(s=>s.stat==='Devis en cours').length,
+    travaux: sinistresList.filter(s=>s.stat==='Travaux').length,
+    clotures: sinistresList.filter(s=>s.stat==='Clôturé').length
+  };
+  
+  let html = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:16px">
+        <div class="kpi"><div class="kpi-l">Total</div><div class="kpi-v" style="color:var(--blue)">${stats.total}</div></div>
+        <div class="kpi"><div class="kpi-l">Déclarés</div><div class="kpi-v" style="color:var(--gold)">${stats.declares}</div></div>
+        <div class="kpi"><div class="kpi-l">Expertise</div><div class="kpi-v" style="color:var(--orange)">${stats.expertise}</div></div>
+        <div class="kpi"><div class="kpi-l">Devis</div><div class="kpi-v" style="color:var(--red)">${stats.devis}</div></div>
+        <div class="kpi"><div class="kpi-l">Travaux</div><div class="kpi-v" style="color:var(--orange)">${stats.travaux}</div></div>
+        <div class="kpi"><div class="kpi-l">Clôturés</div><div class="kpi-v" style="color:var(--green)">${stats.clotures}</div></div>
+    </div>
+    
+    <div class="tw"><table><thead><tr><th>Copropriété</th><th>Date</th><th>Nature</th><th>Assurance</th><th>Expert</th><th>Statut</th><th></th></tr></thead><tbody>`;
+  
+  sinistresList.forEach((s, idx) => {
+    const c = copros.find(x => x.id === s.cid);
+    const bgColor = s.stat==='Clôturé'?'var(--greenbg)':'';
+    html += `<tr style="background:${bgColor}">
+      <td><strong>${esc(c?c.nom:'—')}</strong></td>
+      <td>${s.date}</td>
+      <td>${esc(s.nature)}</td>
+      <td style="font-size:11px">${esc(s.assurance||'—')}</td>
+      <td style="font-size:10px">${esc(s.expertNom||s.expert||'—')}</td>
+      <td><select class="btn btn-xs" style="padding:3px 5px" onchange="chgSinSt(${idx},this.value)">
+        <option ${s.stat==='Déclaré'?'selected':''}>Déclaré</option>
+        <option ${s.stat==='Expertise attente'?'selected':''}>Expertise attente</option>
+        <option ${s.stat==='Devis en cours'?'selected':''}>Devis en cours</option>
+        <option ${s.stat==='Travaux'?'selected':''}>Travaux</option>
+        <option ${s.stat==='Clôturé'?'selected':''}>Clôturé</option>
+      </select></td>
+      <td style="text-align:center"><button class="btn btn-xs" onclick="editSinistre(${idx})">✏️</button><button class="btn btn-xs btn-d" onclick="delSinistre(${idx})">✕</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  document.getElementById('page-content').innerHTML = html;
+}
+
+function openAddSinistre() {
+  let html = `
+    <div class="sdiv">📍 Sinistre</div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Copropriété *</div><select id="sin-cid">${copros.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join('')}</select></div>
+      <div class="fg"><div class="fl">Date *</div><input type="date" id="sin-date" value="${new Date().toISOString().split('T')[0]}"></div>
+    </div>
+    <div class="fg"><div class="fl">Nature *</div><input id="sin-nat" placeholder="Ex: Dégâts des eaux, incendie..."></div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Assurance</div><input id="sin-assur" placeholder="Ex: AXA, Allianz..."></div>
+      <div class="fg"><div class="fl">N° Dossier</div><input id="sin-dos" placeholder="Référence dossier"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Nom expert</div><input id="sin-exp-nom" placeholder="M. Dupont"></div>
+      <div class="fg"><div class="fl">Date passage</div><input type="date" id="sin-exp-date"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Observations</div><textarea id="sin-obs" rows="2" placeholder="Détails, impact..."></textarea></div>
+      <div class="fg"><div class="fl">Statut</div><select id="sin-stat"><option>Déclaré</option><option>Expertise attente</option><option>Devis en cours</option><option>Travaux</option><option>Clôturé</option></select></div>
+    </div>
+  `;
+  openModal('💧 Déclarer un sinistre', html, [
+    {label:'Annuler', fn:closeModal},
+    {label:'Enregistrer', cls:'btn-p', fn:() => {
+      const cid = parseInt(document.getElementById('sin-cid').value);
+      const nature = (document.getElementById('sin-nat').value||'').trim();
+      if(!cid||!nature){alert('Copropriété et nature obligatoires');return;}
+      sinistresList.push({
+        cid:cid,
+        date:document.getElementById('sin-date').value,
+        nature:nature,
+        assurance:document.getElementById('sin-assur').value,
+        dossier:document.getElementById('sin-dos').value,
+        expertNom:document.getElementById('sin-exp-nom').value,
+        expert:document.getElementById('sin-exp-date').value,
+        observations:document.getElementById('sin-obs').value,
+        stat:document.getElementById('sin-stat').value
+      });
+      saveAll();closeModal();pageSinistres();
+    }}
+  ]);
+}
+
+function editSinistre(idx) {
+  const s = sinistresList[idx];
+  let html = `
+    <div class="g2">
+      <div class="fg"><div class="fl">Copropriété</div><select id="sin-cid">${copros.map(c=>`<option value="${c.id}" ${c.id===s.cid?'selected':''}>${esc(c.nom)}</option>`).join('')}</select></div>
+      <div class="fg"><div class="fl">Date</div><input type="date" id="sin-date" value="${s.date}"></div>
+    </div>
+    <div class="fg"><div class="fl">Nature</div><input id="sin-nat" value="${esc(s.nature)}"></div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Assurance</div><input id="sin-assur" value="${esc(s.assurance||'')}"></div>
+      <div class="fg"><div class="fl">N° Dossier</div><input id="sin-dos" value="${esc(s.dossier||'')}"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Expert</div><input id="sin-exp-nom" value="${esc(s.expertNom||'')}"></div>
+      <div class="fg"><div class="fl">Date passage</div><input type="date" id="sin-exp-date" value="${s.expert||''}"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Observations</div><textarea id="sin-obs" rows="2">${esc(s.observations||'')}</textarea></div>
+      <div class="fg"><div class="fl">Statut</div><select id="sin-stat"><option ${s.stat==='Déclaré'?'selected':''}>Déclaré</option><option ${s.stat==='Expertise attente'?'selected':''}>Expertise attente</option><option ${s.stat==='Devis en cours'?'selected':''}>Devis en cours</option><option ${s.stat==='Travaux'?'selected':''}>Travaux</option><option ${s.stat==='Clôturé'?'selected':''}>Clôturé</option></select></div>
+    </div>
+  `;
+  openModal('✏️ Modifier sinistre', html, [
+    {label:'Annuler', fn:closeModal},
+    {label:'Enregistrer', cls:'btn-p', fn:() => {
+      s.cid = parseInt(document.getElementById('sin-cid').value);
+      s.date = document.getElementById('sin-date').value;
+      s.nature = document.getElementById('sin-nat').value;
+      s.assurance = document.getElementById('sin-assur').value;
+      s.dossier = document.getElementById('sin-dos').value;
+      s.expertNom = document.getElementById('sin-exp-nom').value;
+      s.expert = document.getElementById('sin-exp-date').value;
+      s.observations = document.getElementById('sin-obs').value;
+      s.stat = document.getElementById('sin-stat').value;
+      saveAll();closeModal();pageSinistres();
+    }}
+  ]);
+}
+
+function chgSinSt(idx, val) { sinistresList[idx].stat = val; saveAll(); pageSinistres(); }
+function delSinistre(idx) { if(confirm('Supprimer?')) { sinistresList.splice(idx, 1); saveAll(); pageSinistres(); } }
+
+// ═══ RAPPORTS DE VISITE ═══
+function addRapportVisite(id) {
+  const r = copros.find(x => x.id === id);
+  if(!r) return;
+  if(!r.rapports) r.rapports = [];
+  
+  let html = `
+    <div class="sdiv">🏗️ Rapport de Visite d'Immeuble</div>
+    <div class="g2">
+      <div class="fg"><div class="fl">Date de visite *</div><input type="date" id="rap-date" value="${new Date().toISOString().split('T')[0]}"></div>
+      <div class="fg"><div class="fl">Visiteur *</div><input id="rap-visiteur" placeholder="Votre nom" value="Alex Jacquot"></div>
+    </div>
+    
+    <div class="sdiv">📝 Observations Générales</div>
+    <div class="fg"><div class="fl">État général de l'immeuble</div><textarea id="rap-general" rows="3" placeholder="Observations générales, ambiance, problèmes visibles..."></textarea></div>
+    
+    <div class="sdiv">🔍 Points de Contrôle</div>
+    <div class="g2">
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-facade"> <span>Façade & Joints</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-toiture"> <span>Toiture & Chéneaux</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-fenetres"> <span>Fenêtres & Vitrages</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-escaliers"> <span>Escaliers & Paliers</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-ascenseur"> <span>Ascenseur(s)</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-plomberie"> <span>Plomberie & Égouts</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-electrique"> <span>Électricité & Chauffage</span></label></div>
+      <div class="fg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="rap-securite"> <span>Sécurité & Alarme</span></label></div>
+    </div>
+    
+    <div class="sdiv">⚠️ Défauts Identifiés</div>
+    <div class="fg"><div class="fl">Nature des défauts</div><textarea id="rap-defauts" rows="3" placeholder="Détailler les défauts trouvés, urgence, devis estimé..."></textarea></div>
+    
+    <div class="sdiv">💼 Actions Recommandées</div>
+    <div class="fg"><div class="fl">Actions proposées</div><textarea id="rap-actions" rows="3" placeholder="Travaux à prévoir, améliorations, priorités..."></textarea></div>
+  `;
+  
+  openModal('🏗️ Rapport de Visite', html, [
+    {label:'Annuler', fn:closeModal},
+    {label:'Générer PDF', cls:'btn-p', fn:() => {
+      const date = document.getElementById('rap-date').value;
+      const visiteur = document.getElementById('rap-visiteur').value;
+      const general = document.getElementById('rap-general').value;
+      const defauts = document.getElementById('rap-defauts').value;
+      const actions = document.getElementById('rap-actions').value;
+      
+      if(!date || !visiteur) { alert('Date et visiteur obligatoires'); return; }
+      
+      const rapport = {
+        id: Date.now(),
+        date: date,
+        visiteur: visiteur,
+        general: general,
+        facade: document.getElementById('rap-facade').checked,
+        toiture: document.getElementById('rap-toiture').checked,
+        fenetres: document.getElementById('rap-fenetres').checked,
+        escaliers: document.getElementById('rap-escaliers').checked,
+        ascenseur: document.getElementById('rap-ascenseur').checked,
+        plomberie: document.getElementById('rap-plomberie').checked,
+        electrique: document.getElementById('rap-electrique').checked,
+        securite: document.getElementById('rap-securite').checked,
+        defauts: defauts,
+        actions: actions
+      };
+      
+      if(!r.rapports) r.rapports = [];
+      r.rapports.push(rapport);
+      saveAll();
+      printRapportVisite(id, rapport.id);
+      closeModal();
+    }}
+  ]);
+}
+
+function printRapportVisite(cid, rapId) {
+  const c = copros.find(x => x.id === cid);
+  const rap = c && c.rapports ? c.rapports.find(x => x.id === rapId) : null;
+  if(!rap) return;
+  
+  const dateObj = new Date(rap.date);
+  const dateFormatée = dateObj.toLocaleDateString('fr-FR', {year:'numeric', month:'long', day:'numeric'});
+  
+  let htmlContent = '';
+  htmlContent += '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Rapport Visite</title><style>';
+  htmlContent += 'body{font-family:Georgia,serif;padding:40px;background:#f5f5f5}';
+  htmlContent += '.doc{background:white;padding:50px;max-width:800px;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,0.1);line-height:1.8}';
+  htmlContent += '.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;border-bottom:2px solid #0f1829;padding-bottom:15px}';
+  htmlContent += '.logo{font-size:18px;font-weight:700;color:#0f1829}.agency{font-size:11px;color:#999}';
+  htmlContent += '.title{font-size:22px;font-weight:700;color:#0f1829;text-align:center;margin:30px 0}';
+  htmlContent += '.subtitle{font-size:14px;color:#666;text-align:center;margin-bottom:20px}';
+  htmlContent += '.section{margin:20px 0}.section-title{font-size:14px;font-weight:700;color:#0f1829;border-left:3px solid #c9922a;padding-left:10px;margin:20px 0 10px 0}';
+  htmlContent += '.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0;font-size:12px}';
+  htmlContent += '.info-item{background:#f9f9f9;padding:10px;border-radius:4px}.info-label{font-weight:700;color:#0f1829}.info-value{color:#666;margin-top:3px}';
+  htmlContent += '.checklist{margin:15px 0}.check-item{display:flex;align-items:center;margin:8px 0;font-size:12px}';
+  htmlContent += '.check-box{width:16px;height:16px;border:1px solid #999;margin-right:10px;display:flex;align-items:center;justify-content:center;font-size:10px}';
+  htmlContent += '.check-box.checked{background:#c9922a;color:white}.content{white-space:pre-wrap;font-size:12px;color:#333;line-height:1.6;margin:10px 0}';
+  htmlContent += '.footer{margin-top:40px;padding-top:15px;border-top:1px solid #ddd;font-size:10px;color:#999;text-align:center}';
+  htmlContent += '.signature{margin-top:30px;padding-top:20px;border-top:1px solid #ddd}.sig-line{display:flex;justify-content:space-between;margin-top:30px}';
+  htmlContent += '.sig-box{width:150px;text-align:center;font-size:11px}@media print{body{padding:0;background:white}.doc{box-shadow:none;padding:40px}}';
+  htmlContent += '</style></head><body><div class="doc">';
+  
+  htmlContent += '<div class="header"><div><div class="logo">🏢 LE FIL À L\'IMMO</div><div class="agency">Syndic Professionnel | Nancy (54000)</div></div>';
+  htmlContent += '<div style="text-align:right;font-size:11px;color:#666">Rapport n°: '+rapId+'<br>'+dateFormatée+'</div></div>';
+  
+  htmlContent += '<div class="title">RAPPORT DE VISITE D\'IMMEUBLE</div>';
+  htmlContent += '<div class="subtitle">'+esc(c.nom)+'</div>';
+  
+  htmlContent += '<div class="section"><div class="info-grid">';
+  htmlContent += '<div class="info-item"><div class="info-label">Copropriété</div><div class="info-value">'+esc(c.nom)+'</div></div>';
+  htmlContent += '<div class="info-item"><div class="info-label">Date visite</div><div class="info-value">'+dateFormatée+'</div></div>';
+  htmlContent += '<div class="info-item"><div class="info-label">Visiteur</div><div class="info-value">'+esc(rap.visiteur)+'</div></div>';
+  htmlContent += '<div class="info-item"><div class="info-label">Lots</div><div class="info-value">'+(c.lots ? c.lots+' lots' : '—')+'</div></div>';
+  htmlContent += '</div></div>';
+  
+  if(rap.general) {
+    htmlContent += '<div class="section"><div class="section-title">📝 OBSERVATIONS GÉNÉRALES</div>';
+    htmlContent += '<div class="content">'+esc(rap.general)+'</div></div>';
+  }
+  
+  htmlContent += '<div class="section"><div class="section-title">🔍 POINTS DE CONTRÔLE</div><div class="checklist">';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.facade?'checked':'')+'">✓</div> Façade & Joints</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.toiture?'checked':'')+'">✓</div> Toiture & Chéneaux</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.fenetres?'checked':'')+'">✓</div> Fenêtres & Vitrages</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.escaliers?'checked':'')+'">✓</div> Escaliers & Paliers</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.ascenseur?'checked':'')+'">✓</div> Ascenseur(s)</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.plomberie?'checked':'')+'">✓</div> Plomberie & Égouts</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.electrique?'checked':'')+'">✓</div> Électricité & Chauffage</div>';
+  htmlContent += '<div class="check-item"><div class="check-box '+(rap.securite?'checked':'')+'">✓</div> Sécurité & Alarme</div>';
+  htmlContent += '</div></div>';
+  
+  if(rap.defauts) {
+    htmlContent += '<div class="section"><div class="section-title">⚠️ DÉFAUTS IDENTIFIÉS</div>';
+    htmlContent += '<div class="content">'+esc(rap.defauts)+'</div></div>';
+  }
+  
+  if(rap.actions) {
+    htmlContent += '<div class="section"><div class="section-title">💼 ACTIONS RECOMMANDÉES</div>';
+    htmlContent += '<div class="content">'+esc(rap.actions)+'</div></div>';
+  }
+  
+  htmlContent += '<div class="signature"><div class="sig-line"><div class="sig-box">Syndic — Le Fil à l\'Immo<br><span style="color:#999">(Signature)</span></div>';
+  htmlContent += '<div class="sig-box">Visiteur : '+esc(rap.visiteur)+'<br><span style="color:#999">(Signature)</span></div></div></div>';
+  
+  htmlContent += '<div class="footer"><strong>LE FIL À L\'IMMO</strong> — Syndic Professionnel | Nancy (54000)<br>';
+  htmlContent += 'Rapport généré le '+dateFormatée+' · Document confidentiel</div>';
+  htmlContent += '</div></body></html>';
+  
+  const w = window.open('', '_blank');
+  w.document.write(htmlContent);
+  w.document.close();
+  w.print();
+}
+
+function viewRapports(id) {
+  const r = copros.find(x => x.id === id);
+  if(!r || !r.rapports || !r.rapports.length) {
+    alert('Aucun rapport de visite pour cette copropriété.');
+    return;
+  }
+  
+  let html = '<div class="tw"><table><thead><tr><th>Date</th><th>Visiteur</th><th>Observations</th><th></th></tr></thead><tbody>';
+  r.rapports.forEach((rap, idx) => {
+    html += '<tr><td><strong>'+rap.date+'</strong></td><td>'+esc(rap.visiteur)+'</td><td style="font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis">'+esc((rap.general||'—').substring(0,50))+'...</td><td style="text-align:center"><button class="btn btn-xs" onclick="printRapportVisite('+id+','+rap.id+')">🖨️ PDF</button><button class="btn btn-xs btn-d" onclick="delRapport('+id+','+idx+')">✕</button></td></tr>';
+  });
+  html += '</tbody></table></div>';
+  openModal('📋 Rapports de Visite', html, [{label:'Fermer', fn:closeModal}]);
+}
+
+function delRapport(cid, idx) {
+  if(confirm('Supprimer ce rapport ?')) {
+    const c = copros.find(x => x.id === cid);
+    if(c && c.rapports) {
+      c.rapports.splice(idx, 1);
+      saveAll();
+      viewRapports(cid);
+    }
+  }
+}
+
+// ═══ IA ═══
+function goIA(id){closeModal();gotoPage('ia');setTimeout(()=>{const el=document.getElementById('ia-cop');if(el&&id)el.value=id;},60);}
+function renderIAF(){const el=document.getElementById('ia-fl');if(!el)return;el.innerHTML=iaFiles.map((f,i)=>`<div class="fi"><span>📄</span><span style="flex:1;font-weight:600">${esc(f.name)}</span><span style="font-size:10px;color:var(--g3)">${Math.round(f.size/1024)}Ko</span><button class="fx" onclick="iaFiles.splice(${i},1);renderIAF()">×</button></div>`).join('');}
+function renderML(){const el=document.getElementById('ia-ml');if(!el)return;el.innerHTML=manDevis.length?manDevis.map((d,i)=>`<div class="md-it"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:12px">Devis ${i+1}</strong><button onclick="manDevis.splice(${i},1);renderML()" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;line-height:1">×</button></div><div class="g2"><div class="fg" style="margin-bottom:6px"><div class="fl">Entreprise</div><input placeholder="SARL..." oninput="manDevis[${i}].ent=this.value" value="${esc(d.ent)}"></div><div class="fg" style="margin-bottom:6px"><div class="fl">Réf. devis</div><input oninput="manDevis[${i}].ref=this.value" value="${esc(d.ref)}" placeholder="DEV-..."></div><div class="fg" style="margin-bottom:0"><div class="fl">Montant TTC (€)</div><input type="number" oninput="manDevis[${i}].mt=this.value" value="${d.mt}"></div><div class="fg" style="margin-bottom:0"><div class="fl">Description</div><input placeholder="Travaux..." oninput="manDevis[${i}].desc=this.value" value="${esc(d.desc)}"></div></div></div>`).join(''):'<div style="font-size:11px;color:var(--g3);margin-bottom:8px">Aucun devis saisi.</div>';}
+function pageIA(){iaFiles=[];manDevis=[];iaResult='';document.getElementById('page-content').innerHTML=`<div class="ia-banner"><div class="ia-t">🤖 Assistant Rédaction IA</div><div class="ia-s">Transmettez vos devis PDF — résolution complète avec sous-résolutions et modalités de financement</div></div><div class="g2" style="align-items:start"><div><div class="card"><div class="card-t" style="margin-bottom:10px">⚙️ Paramètres</div><div class="fg"><div class="fl">Copropriété *</div><select id="ia-cop"><option value="">— Sélectionner —</option>${copros.map(c=>`<option value="${c.id}">${c.nom}${c.dag?' · '+c.dag:''}</option>`).join('')}</select></div><div class="fg"><div class="fl">Objet des travaux *</div><input id="ia-obj" placeholder="Ex : Remplacement des palissades de la cour arrière"></div><div class="g2"><div class="fg"><div class="fl">N° de résolution</div><input id="ia-num" placeholder="Ex : 5" style="width:80px"></div><div class="fg"><div class="fl">Mitoyenneté</div><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;padding-top:7px"><input type="checkbox" id="ia-mito" style="width:auto"> Travaux mitoyens</label></div></div><div class="fg"><div class="fl">Contexte complémentaire</div><textarea id="ia-ctx" rows="3" placeholder="Informations sur les voisins concernés..."></textarea></div></div><div class="card"><div class="card-t" style="margin-bottom:10px">📎 Devis PDF</div><div class="uz" id="uz" onclick="document.getElementById('ia-fi').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');Array.from(event.dataTransfer.files).filter(f=>f.type==='application/pdf').forEach(f=>iaFiles.push(f));renderIAF()"><div style="font-size:26px;margin-bottom:7px">📄</div><div style="font-size:13px;font-weight:700;color:var(--navy)">Glisser vos devis PDF ici</div><div style="font-size:11px;color:var(--g3);margin-top:3px">ou cliquer · Plusieurs devis simultanés</div></div><input type="file" id="ia-fi" accept=".pdf" multiple style="display:none" onchange="Array.from(this.files).forEach(f=>iaFiles.push(f));this.value='';renderIAF()"><div id="ia-fl"></div></div><div class="card"><div class="card-t" style="margin-bottom:10px">✏️ Saisie manuelle</div><div id="ia-ml"></div><button class="btn btn-sm" onclick="manDevis.push({ent:'',ref:'',mt:'',desc:''});renderML()">+ Ajouter un devis</button></div><button class="btn btn-p" id="ia-btn" style="width:100%;padding:12px;font-size:14px;font-weight:700;border-radius:var(--rl)" onclick="genRes()">✨ Générer la résolution complète</button></div><div class="card" style="min-height:360px"><div class="card-hd"><div class="card-t">📝 Résolution générée</div><div id="ia-acts" style="display:flex;gap:7px"></div></div><div id="ia-res"><div class="empty"><div class="ei">🤖</div><div class="et">Renseignez les paramètres et importez vos devis, puis cliquez sur Générer.</div></div></div></div></div>`;renderML();}
+async function genRes(){
+  const cidVal=document.getElementById('ia-cop').value,obj=(document.getElementById('ia-obj').value||'').trim(),num=(document.getElementById('ia-num').value||'').trim()||'XX',mito=document.getElementById('ia-mito').checked,ctx=(document.getElementById('ia-ctx').value||'').trim();
+  if(!cidVal||!obj){alert('Veuillez sélectionner une copropriété et renseigner l\'objet des travaux.');return;}
+  const c=copros.find(x=>x.id===parseInt(cidVal));
+  if(!iaFiles.length&&!manDevis.some(d=>d.ent&&d.mt)){alert('Importez au moins un devis PDF ou saisissez un devis manuellement.');return;}
+  const btn=document.getElementById('ia-btn');btn.disabled=true;btn.innerHTML='<span class="sp"></span>Analyse en cours...';
+  document.getElementById('ia-res').innerHTML='<div class="empty"><div class="ei">⏳</div><div class="et">Lecture des devis et rédaction...</div></div>';
+  document.getElementById('ia-acts').innerHTML='';
+  try{
+    const sys=`Tu es IMMO-EXPERT, gestionnaire de copropriété avec 30 ans d'expérience, spécialisé dans la rédaction de résolutions d'assemblée générale conformes à la loi du 10 juillet 1965 et au décret du 17 mars 1967.\n\nSTRUCTURE OBLIGATOIRE :\n\nRÉSOLUTION N°[NUM] — [OBJET EN MAJUSCULES]\n[Copropriété] — Nancy (54000)\n\nL'Assemblée Générale,\nAprès avoir entendu l'exposé du Conseil Syndical et du Syndic,\nConsidérant la nécessité de procéder à [objet],\nAprès présentation et mise en concurrence des devis suivants :\n• [Entreprise] — Réf. [REF] — [Montant TTC]\n\n---\n\nUNE SOUS-RÉSOLUTION PAR DEVIS :\n\n### [LETTRE]/ [NOM ENTREPRISE]\n*(Devis n° [REF] du [DATE])*\n\nL'Assemblée Générale, après en avoir délibéré,\nDÉCIDE de retenir / NE DÉCIDE PAS de retenir le devis de **[ENTREPRISE]** pour un montant de **[MONTANT TTC]**, conformément au devis n° [REF] joint en annexe.\n\nLes fonds seront appelés suivant les modalités suivantes :\nClé : MG\nNombre d'appels de fonds : \nDate d'exigibilité : \nHonoraires du syndic : \nMontant D.O (si obligatoire) : \nSoit un total de : \n\n| POUR | CONTRE | ABSTENTION |\n|------|--------|------------|\n|      |        |            |\n\n**Résolution adoptée / rejetée**\n\n---\n${mito?'SOUS-RÉSOLUTION MITOYENNETÉ :\n\nL\'Assemblée Générale, après en avoir délibéré,\nDÉCIDE que le syndic se rapprochera des représentants légaux des propriétés riveraines pour convenir d\'une répartition des coûts conformément aux articles 653 et 655 du Code civil.\nDÉCIDE qu\'aucun appel de fonds ne sera émis avant obtention des accords écrits des propriétaires riverains.\nDONNE MANDAT au syndic pour mener l\'ensemble de ces démarches.\n\n| POUR | CONTRE | ABSTENTION |\n|------|--------|------------|\n|      |        |            |\n\n**Résolution adoptée / rejetée**\n\n---\n':''}Vote principal à la majorité de l'article 25 (passerelle 25-1 si applicable).\nRéponds UNIQUEMENT avec le texte de la résolution, sans commentaire.`;
+    const txt=`Copropriété : ${c.nom} — Nancy (54000)\nObjet : ${obj}\nN° résolution : ${num}${ctx?'\nContexte : '+ctx:''}${manDevis.filter(d=>d.ent).length?'\n\nDevis manuels :\n'+manDevis.filter(d=>d.ent).map((d,i)=>`- Devis ${i+1} : ${d.ent} | Réf: ${d.ref||'N/A'} | TTC: ${d.mt}€ | Desc: ${d.desc||'—'}`).join('\n'):''}\n${iaFiles.length?`\n${iaFiles.length} PDF joints. Extrait : entreprise, référence, date, HT/TTC, descriptif.`:''}`;
+    const content=[];for(const f of iaFiles){const b=await f2b64(f);content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:b}});}content.push({type:'text',text:txt});
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,system:sys,messages:[{role:'user',content}]})});
+    if(!resp.ok)throw new Error('Erreur API '+resp.status+' — Vérifiez votre connexion internet.');
+    const data=await resp.json();iaResult=(data.content.find(b=>b.type==='text')||{}).text||'';
+    document.getElementById('ia-acts').innerHTML=`<button class="btn btn-sm" onclick="navigator.clipboard.writeText(iaResult).then(()=>{this.textContent='✅ Copié !';setTimeout(()=>this.textContent='📋 Copier',2000)})">📋 Copier</button><button class="btn btn-sm btn-p" onclick="printRes()">🖨️ Imprimer</button>`;
+    document.getElementById('ia-res').innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><span style="background:var(--gold);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">IA</span><span style="font-size:11px;color:var(--g3)">Résolution générée pour ${esc(c.nom)}</span></div><div class="res-box">${esc(iaResult)}</div>`;
+  }catch(err){document.getElementById('ia-res').innerHTML=`<div class="empty"><div class="ei">⚠️</div><div class="et" style="color:var(--red)">${esc(err.message)}</div></div>`;}
+  finally{btn.disabled=false;btn.innerHTML='✨ Générer la résolution complète';}
+}
+function printRes(){if(!iaResult)return;const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Résolution AG</title><style>body{font-family:Georgia,serif;padding:50px;color:#111;line-height:1.9;font-size:14px;max-width:780px;margin:0 auto}pre{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.9}footer{margin-top:40px;font-size:10px;color:#bbb;text-align:center;border-top:1px solid #eee;padding-top:10px}@page{margin:2cm}@media print{body{padding:0}}</style></head><body><pre>${esc(iaResult)}</pre><footer>Le Fil à l'Immo — Syndic professionnel · Nancy · ${new Date().toLocaleDateString('fr-FR')}</footer></body></html>`);w.document.close();w.print();}
+
+// ═══ BOOT ═══
+loadAll();updateBadge();renderTodos();gotoPage('cockpit');
+</script>
+</body></html>
